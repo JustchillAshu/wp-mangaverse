@@ -19,14 +19,18 @@ WP-Mangaverse turns any WordPress site into a high-performance manga/manhwa read
 * Horizontal paged reader (RTL/LTR) and double-page spread mode with smart cover detection
 * Hybrid database: series CPT for SEO + normalized custom tables for chapters/pages
 * Storage drivers: Local, Cloudflare R2, AWS S3-compatible, BunnyCDN
-* ZIP/CBZ bulk ingestion queued via Action Scheduler
-* Fast Pass (Paid Memberships Pro) and coin unlock (WooCommerce) monetization
+* ZIP/CBZ bulk upload processed in the background
+* Reading progress and bookmarks, synced for logged-in readers
+* Chapter titles, canonical URLs, sitemaps and social sharing tags
+
+This plugin is in development. Paid chapters and a settings screen are planned but not available yet.
 
 == Installation ==
 
 1. Upload the `wp-mangaverse` folder to `/wp-content/plugins/`.
 2. Activate the plugin through the 'Plugins' screen.
-3. Visit Settings → Mangaverse to configure storage and reading defaults.
+3. Create a series under Manga → Add New Series.
+4. Add chapters under Manga → Bulk Upload and set their status to published.
 
 == Changelog ==
 
