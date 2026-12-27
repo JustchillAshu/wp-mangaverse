@@ -1,0 +1,17 @@
+<?php
+/** Public, user-independent chapter API. */
+namespace WP_Mangaverse\API;
+
+use WP_Mangaverse\API\Endpoints\Chapters;
+use WP_Mangaverse\API\Endpoints\UserState;
+
+defined( 'ABSPATH' ) || exit;
+
+final class RestController {
+	public const REST_NAMESPACE = 'wp-mangaverse/v1';
+
+	public static function register(): void {
+		( new Chapters() )->register_routes();
+		( new UserState() )->register_routes();
+	}
+}

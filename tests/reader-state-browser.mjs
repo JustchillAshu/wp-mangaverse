@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const require=createRequire(import.meta.url);
+let pw;try{pw=require('playwright');}catch{pw=require(path.join(process.env.APPDATA,'npm/node_modules/playwright'));}
+const root=fileURLToPath(new URL('../../../../',import.meta.url));
+const cli=args=>execFileSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c','tools\\wp.cmd eval-file wp-content/plugins/wp-mangaverse/tests/reader-fixture.php '+args],{cwd:root,encoding:'utf8'}).trim();
+const fixture=JSON.parse(cli('create-sync').split(/\r?\n/).at(-1));
+const base=new URL('/wp-json/wp-mangaverse/v1',fixture.openUrl).href;
+const sessionURL=new URL('/wp-admin/admin-ajax.php?action=mangaverse_reader_session',fixture.openUrl).href;
+let checks=0;const openSettings=async page=>{if(await page.locator('#mv-reader-settings').getAttribute('aria-expanded')==='false')await page.click('#mv-reader-settings');};const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS: '+label);};
+const wait=async(predicate)=>{const until=Date.now()+15000;while(Date.now()<until){if(await predicate())return;await new Promise(resolve=>setTimeout(resolve,100));}throw new Error('Timed out waiting for saved state');};
+try{
+  const browser=await pw.chromium.launch({headless:true});
+  try{
+    const contexts={};
+    for(const key of ['a','b','denied','guest']){contexts[key]=await browser.newContext();if(key!=='guest')await contexts[key].addCookies(fixture.accounts[key].cookies);}
+    const bootstrap=async key=>{const response=await contexts[key].request.post(sessionURL);return (await response.json()).data;};
+    const sessions={};for(const key of Object.keys(contexts))sessions[key]=await bootstrap(key);
+    const api=(key,route,method='GET',data,nonce=sessions[key].nonce)=>contexts[key].request.fetch(base+route,{method,data,headers:nonce?{'X-WP-Nonce':nonce}:{}});
+    const history='/me/history/'+fixture.seriesId;
+    let response=await api('guest',history);check(response.status()===401,'anonymous history denied');
+    check(response.headers()['cache-control']?.includes('no-store'),'auth errors are not cacheable');
+    check((await api('a',history,'GET',undefined,'')).status()===401,'cookie without REST nonce denied');
+    check((await api('a',history,'GET',undefined,'invalid')).status()===403,'invalid REST nonce denied');
+    check((await api('denied',history)).status()===403,'read capability required');
+    check(sessions.a.user_id===fixture.accounts.a.id&&sessions.a.can_sync===true,'uncached session bootstrap identifies account');
+    response=await api('a',history);check(response.status()===200&&(await response.json()).revision===0,'empty history');
+    response=await api('a',history,'PUT',{chapter_id:fixture.chapterId,page_index:8,scroll_percentage:25,expected_revision:0,user_id:fixture.accounts.b.id});
+    let saved=await response.json();check(response.status()===200&&saved.revision===1&&saved.page_index===8,'history insert with revision');
+    check((await api('b',history)).status()===200&&(await (await api('b',history)).json()).revision===0,'caller-supplied user ID cannot change ownership');
+    const updates=await Promise.all([9,10].map(page_index=>api('a',history,'PUT',{chapter_id:fixture.chapterId,page_index,expected_revision:1})));
+    check(updates.map(result=>result.status()).sort().join(',')==='200,409','concurrent writes reject stale revision');
+    response=await api('a',history,'PUT',{chapter_id:fixture.chapterId,page_index:5001,expected_revision:2});check(response.status()===404,'nonexistent page rejected');
+    check((await api('a',history,'PUT',{chapter_id:fixture.chapterId,page_index:1,expected_revision:2,scroll_percentage:101})).status()===400,'progress schema bounds');
+    const lockedMeta=await (await contexts.a.request.get(base+'/series/'+fixture.seriesId+'/chapters/locked')).json();
+    check((await api('a',history,'PUT',{chapter_id:lockedMeta.id,page_index:1,expected_revision:2})).status()===404,'locked page cannot be saved');
+    response=await api('a','/me/bookmarks','POST',{chapter_id:fixture.chapterId,page_index:8,label:'<script>bad</script> label'});check(response.status()===200,'bookmark insert');
+    check(!(await response.json()).label.includes('<'),'bookmark labels sanitized by server');
+    const tooLong=await api('a','/me/bookmarks','POST',{chapter_id:fixture.chapterId,page_index:8,label:'x'.repeat(101)});
+    check(tooLong.status()===400,'bookmark label length validated (status '+tooLong.status()+')');
+    await api('a','/me/bookmarks','POST',{chapter_id:fixture.chapterId,page_index:8,label:'Updated'});
+    response=await api('a','/me/bookmarks?series_id='+fixture.seriesId);let bookmarks=await response.json();
+    check(bookmarks.length===1&&bookmarks[0].label==='Updated','bookmark retry is idempotent');
+    check(response.headers()['cache-control']?.includes('private')&&response.headers()['vary']?.includes('Cookie'),'personal state is private and non-cacheable');
+    await api('b','/me/bookmarks/'+fixture.chapterId+'/8','DELETE');
+    check((await (await api('a','/me/bookmarks?series_id='+fixture.seriesId)).json()).length===1,'other user cannot delete bookmark');
+    await api('b',history,'PUT',{chapter_id:fixture.chapterId,page_index:11,expected_revision:0});
+    check((await (await api('a',history)).json()).page_index!==11,'history reads are owner-scoped');
+    const revision=(await (await api('a',history)).json()).revision;
+    cli('hide-open '+fixture.seriesId);
+    response=await api('a',history);saved=await response.json();
+    check(saved.unavailable===true&&saved.revision===revision&&!('chapter_id' in saved),'withdrawn history returns only a revision tombstone');
+    response=await api('a',history,'PUT',{chapter_id:fixture.nextId,page_index:1,expected_revision:revision});
+    check(response.status()===200&&(await response.json()).chapter_id===fixture.nextId,'valid reading can replace withdrawn history');
+    cli('restore-open '+fixture.seriesId);
+    response=await api('a','/me/history?series_id='+fixture.seriesId+'&per_page=1');
+    check(response.status()===200&&(await response.json()).length===1&&response.headers()['x-wp-total']==='1','history collection pagination');
+    check((await api('a','/me/history/'+(fixture.seriesId+1),'PUT',{chapter_id:fixture.chapterId,page_index:1,expected_revision:0})).status()===400,'cross-series progress rejected');
+    await api('a','/me/bookmarks/'+fixture.chapterId+'/8','DELETE');
+    check((await (await api('a','/me/bookmarks?series_id='+fixture.seriesId)).json()).length===0,'owner can delete bookmark');
+    for(const context of Object.values(contexts))await context.close();
+  }finally{await browser.close();}
+
+  for(const engine of ['chromium','webkit']){
+    const browser=await pw[engine].launch({headless:true});
+    try{
+      const context=await browser.newContext({viewport:{width:1280,height:1100}});
+      const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
+      const ready=async()=>{await page.waitForFunction(()=>document.querySelectorAll('#mv-reader-jump option').length===500&&!document.getElementById('mv-reader-state').hidden);await openSettings(page);};
+      await page.goto(fixture.openUrl);await ready();
+      await page.selectOption('#mv-reader-jump','149');
+      await page.waitForFunction(()=>document.getElementById('mv-reader-progress').textContent.includes('150 of 500'));
+      await page.fill('#mv-reader-bookmark-label','<img src=x onerror=bad()> guest');await page.click('#mv-reader-bookmark');
+      check(await page.locator('#mv-reader-bookmark').getAttribute('aria-pressed')==='true',engine+': guest bookmark saved');
+      await page.reload();await ready();
+      await page.click('#mv-reader-resume');
+      await page.waitForFunction(()=>document.getElementById('mv-reader-progress').textContent.includes('150 of 500'));
+      check(true,engine+': guest progress resumes after reload');
+      check(await page.locator('#mv-reader-bookmarks img').count()===0&&(await page.locator('#mv-reader-bookmarks').textContent()).includes('<img'),engine+': bookmark labels render as text');
+      await context.addCookies(fixture.accounts.a.cookies);
+      const setupSession=(await (await context.request.post(sessionURL)).json()).data;
+      const setupBookmarks=await (await context.request.get(base+'/me/bookmarks?series_id='+fixture.seriesId,{headers:{'X-WP-Nonce':setupSession.nonce}})).json();
+      for(const item of setupBookmarks)await context.request.delete(base+'/me/bookmarks/'+item.chapter_id+'/'+item.page_index,{headers:{'X-WP-Nonce':setupSession.nonce}});
+      await page.reload();await ready();
+      check(!(await page.locator('#mv-reader-bookmarks').textContent()).includes('guest'),engine+': guest bookmarks are not imported into account');
+      const session=async()=>{const result=await context.request.post(sessionURL);return (await result.json()).data;};
+      let auth=await session();
+      const api=async(route,method='GET',data)=>context.request.fetch(base+route,{method,data,headers:{'X-WP-Nonce':auth.nonce}});
+      const history='/me/history/'+fixture.seriesId;
+      await page.selectOption('#mv-reader-jump','199');
+      await wait(async()=> (await (await api(history)).json())?.page_index===200);
+      check(true,engine+': logged-in progress syncs');
+      await context.setOffline(true);await page.selectOption('#mv-reader-jump','219');
+      await page.waitForFunction(()=>document.getElementById('mv-reader-progress').textContent.includes('220 of 500'));
+      await page.fill('#mv-reader-bookmark-label','Offline page');await page.click('#mv-reader-bookmark');
+      check((await page.locator('#mv-reader-sync-status').textContent()).includes('device'),engine+': offline state remains on device');
+      await context.setOffline(false);await page.click('#mv-reader-sync-retry');await ready();
+      auth=await session();
+      await wait(async()=>{
+        if(await page.locator('#mv-reader-conflict').isVisible())await page.click('#mv-reader-use-device');
+        return (await (await api(history)).json())?.page_index===220;
+      });
+      await wait(async()=> (await (await api('/me/bookmarks?series_id='+fixture.seriesId)).json()).some(item=>item.page_index===220));
+      check(true,engine+': offline progress and bookmark replay');
+      const cloud=await (await api(history)).json();
+      await api(history,'PUT',{chapter_id:fixture.chapterId,page_index:300,expected_revision:cloud.revision});
+      await page.selectOption('#mv-reader-jump','249');
+      await page.locator('#mv-reader-conflict').waitFor({state:'visible'});
+      check(true,engine+': newer remote progress causes explicit conflict');
+      await page.click('#mv-reader-use-device');
+      await wait(async()=> (await (await api(history)).json())?.page_index===250);
+      check(true,engine+': conflict resolution keeps chosen device position');
+      const next=await (await api(history)).json();await api(history,'PUT',{chapter_id:fixture.chapterId,page_index:320,expected_revision:next.revision});
+      await page.selectOption('#mv-reader-jump','259');await page.locator('#mv-reader-conflict').waitFor({state:'visible'});
+      await page.click('#mv-reader-use-cloud');await page.waitForFunction(()=>document.getElementById('mv-reader-progress').textContent.includes('320 of 500'));
+      check(true,engine+': conflict resolution resumes synced position');
+      await context.clearCookies();await context.addCookies(fixture.accounts.b.cookies);await page.selectOption('#mv-reader-jump','349');
+      await page.locator('#mv-reader-sync-retry').waitFor({state:'visible'});await page.click('#mv-reader-sync-retry');await ready();
+      auth=await session();
+      check((await (await api(history)).json()).page_index===11,engine+': account switch never uploads previous account buffer');
+      check(!(await page.locator('#mv-reader-bookmarks').textContent()).includes('Offline page'),engine+': switched account does not show previous bookmarks');
+      check(errors.length===0,engine+': no JavaScript errors: '+errors.join('; '));
+      await context.close();
+      const blocked=await browser.newContext();
+      await blocked.addInitScript(()=>{Storage.prototype.getItem=function(){throw new DOMException('Blocked','SecurityError');};Storage.prototype.setItem=function(){throw new DOMException('Blocked','SecurityError');};});
+      const isolated=await blocked.newPage();await isolated.goto(fixture.openUrl);
+      await isolated.waitForFunction(()=>!document.getElementById('mv-reader-state').hidden);
+      await isolated.selectOption('#mv-reader-jump','9');await isolated.click('#mv-reader-bookmark');
+      check((await isolated.locator('#mv-reader-sync-status').textContent()).includes('unavailable')&&await isolated.locator('#mv-reader-bookmark').getAttribute('aria-pressed')==='true',engine+': blocked storage keeps reader and in-memory bookmarks usable');
+      await blocked.close();
+    }finally{await browser.close();}
+  }
+  console.log(checks+' reading-state checks passed.');
+}finally{console.log(cli('cleanup '+fixture.seriesId));}

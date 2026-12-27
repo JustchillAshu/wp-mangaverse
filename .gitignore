@@ -1,0 +1,27 @@
+# Dependencies (restore with: composer install)
+/vendor/
+/node_modules/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+auth.json
+
+# Logs, caches and test output
+*.log
+.phpunit.result.cache
+.phpunit.cache/
+/coverage/
+/test-results/
+/playwright-report/
+
+# Release packages
+*.zip
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

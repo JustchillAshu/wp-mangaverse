@@ -1,0 +1,139 @@
+/* Reader island. Selectors start at body.mangaverse-reader to outrank theme styles. */
+body.mangaverse-reader {
+  --mv-bg: #0f0f12; --mv-fg: #f2f2f4; --mv-muted: #a2a2ad; --mv-bar: rgb(22 22 27 / .94); --mv-panel: #1a1a20; --mv-line: rgb(255 255 255 / .1); --mv-soft: rgb(255 255 255 / .08); --mv-accent: #ff7a59; --mv-on-accent: #1c0d08; --mv-sepia: 0; --mv-bar-height: 52px;
+  min-height: 100vh; margin: 0; padding: 0; background: var(--mv-bg); color: var(--mv-fg); font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark;
+}
+body.mangaverse-reader[data-appearance="light"] { --mv-bg: #f4f4f6; --mv-fg: #1b1b20; --mv-muted: #62626d; --mv-bar: rgb(255 255 255 / .95); --mv-panel: #fff; --mv-line: rgb(0 0 0 / .12); --mv-soft: rgb(0 0 0 / .06); --mv-accent: #bf3d1c; --mv-on-accent: #fff; color-scheme: light; }
+body.mangaverse-reader[data-appearance="sepia"] { --mv-bg: #efe3ca; --mv-fg: #3d2e19; --mv-muted: #6f5a3b; --mv-bar: rgb(247 238 219 / .96); --mv-panel: #f8f0de; --mv-line: rgb(80 55 20 / .2); --mv-soft: rgb(80 55 20 / .1); --mv-accent: #94431c; --mv-on-accent: #fff; --mv-sepia: .4; color-scheme: light; }
+html:has(body.mangaverse-reader) { background: #0f0f12; }
+.mangaverse-reader *, .mangaverse-reader *::before, .mangaverse-reader *::after { box-sizing: border-box; }
+.mangaverse-reader [hidden] { display: none !important; }
+body.mangaverse-reader :is(a, button, select, input, summary, .mv-reader-panel):focus-visible { outline: 2px solid var(--mv-accent); outline-offset: 2px; }
+
+/* Buttons */
+body.mangaverse-reader button { min-height: 40px; margin: 0; padding: 0 1rem; border: 0; border-radius: 10px; background: var(--mv-soft); color: var(--mv-fg); font: 600 14px/1.2 inherit; font-family: inherit; text-transform: none; letter-spacing: 0; box-shadow: none; cursor: pointer; }
+body.mangaverse-reader button:hover { background: var(--mv-line); color: var(--mv-fg); }
+body.mangaverse-reader button:disabled { opacity: .35; cursor: default; }
+/* The visible icon is a mask; the button text stays available to assistive technology. */
+body.mangaverse-reader .mv-icon { flex: none; display: inline-grid; place-items: center; place-content: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 10px; background: transparent; color: var(--mv-fg); font-size: 0; text-decoration: none; }
+body.mangaverse-reader .mv-icon:hover { background: var(--mv-soft); }
+.mv-icon::before, .mv-reader-chapter-quick a::before, #mv-reader-paging button::before, .mv-reader-jump::after { content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.mv-icon--back { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5m6-7-7 7 7 7'/%3E%3C/svg%3E"); }
+.mv-icon--close { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E"); }
+.mv-icon--fullscreen { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E"); }
+.mv-icon--bookmark { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6 4h12v16l-6-4-6 4z'/%3E%3C/svg%3E"); }
+body.mangaverse-reader .mv-icon--bookmark[aria-pressed="true"] { color: var(--mv-accent); --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h14v19l-7-5-7 5z'/%3E%3C/svg%3E"); }
+.mv-icon--settings { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h9m5 0h2M4 17h2m5 0h9'/%3E%3Ccircle cx='15.5' cy='7' r='2.5'/%3E%3Ccircle cx='8.5' cy='17' r='2.5'/%3E%3C/svg%3E"); }
+body.mangaverse-reader .mv-icon--settings[aria-expanded="true"] { background: var(--mv-soft); color: var(--mv-accent); }
+#mv-reader-toolbar-chapter-previous, #mv-reader-previous { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 5-7 7 7 7'/%3E%3C/svg%3E"); }
+#mv-reader-toolbar-chapter-next, #mv-reader-next { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E"); }
+
+/* Top bar */
+.mv-reader-toolbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .25rem; height: var(--mv-bar-height); padding: 0 .5rem; background: var(--mv-bar); border-bottom: 1px solid var(--mv-line); transition: transform .22s ease; }
+.mv-reader-heading { flex: 1; min-width: 0; padding: 0 .5rem; line-height: 1.25; }
+.mv-reader-series { display: block; overflow: hidden; color: var(--mv-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+body.mangaverse-reader .mv-reader-toolbar h1 { overflow: hidden; margin: 0; color: var(--mv-fg); font: 600 15px/1.25 inherit; font-family: inherit; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.mv-reader-progress-line { position: absolute; inset: auto 0 -1px; height: 2px; background: var(--mv-accent); transform: scaleX(var(--mv-progress, 0)); transform-origin: left; }
+
+/* Bottom dock */
+.mv-reader-dock { position: fixed; z-index: 20; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; display: flex; align-items: center; gap: .25rem; max-width: calc(100vw - 1rem); padding: 5px; border: 1px solid var(--mv-line); border-radius: 16px; background: var(--mv-bar); box-shadow: 0 8px 30px rgb(0 0 0 / .3); transform: translateX(-50%); transition: transform .22s ease; }
+.mv-reader-dock:not(:has(a)):has(#mv-reader-jump[hidden]) { display: none; }
+.mv-reader-chapter-quick { display: contents; }
+body.mangaverse-reader .mv-reader-chapter-quick a { order: 1; display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; padding: 0 .75rem; border-radius: 11px; color: var(--mv-fg); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+body.mangaverse-reader .mv-reader-chapter-quick a:hover { background: var(--mv-soft); }
+body.mangaverse-reader #mv-reader-toolbar-chapter-next { order: 3; flex-direction: row-reverse; }
+.mv-reader-jump { position: relative; order: 2; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .75rem; border-radius: 11px; background: var(--mv-soft); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mv-reader-jump:has(#mv-reader-jump[hidden]) { display: none; }
+.mv-reader-jump:focus-within { outline: 2px solid var(--mv-accent); }
+.mv-reader-jump::after { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); width: 14px; height: 14px; }
+#mv-reader-jump-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.mangaverse-reader #mv-reader-jump { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.mv-bars-hidden .mv-reader-toolbar { transform: translateY(-110%); }
+.mv-bars-hidden .mv-reader-dock { transform: translate(-50%, calc(100% + 40px)); }
+
+/* Messages */
+.mv-reader-toasts { position: fixed; z-index: 25; top: calc(var(--mv-bar-height) + 12px); left: 50%; display: grid; justify-items: center; gap: .5rem; width: max-content; max-width: calc(100vw - 2rem); transform: translateX(-50%); }
+#mv-reader-announcement { margin: 0; padding: .6rem 1rem; border: 1px solid var(--mv-line); border-radius: 12px; background: var(--mv-panel); }
+#mv-reader-announcement:empty { display: none; }
+body.mangaverse-reader #mv-reader-resume, body.mangaverse-reader #mv-reader-use-cloud { background: var(--mv-accent); color: var(--mv-on-accent); }
+body.mangaverse-reader #mv-reader-resume { border-radius: 99px; box-shadow: 0 6px 24px rgb(0 0 0 / .35); }
+.mv-reading #mv-reader-resume { display: none; }
+#mv-reader-conflict { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: 1rem; border: 1px solid var(--mv-line); border-radius: 14px; background: var(--mv-panel); box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
+#mv-reader-conflict p { flex-basis: 100%; margin: 0; text-align: center; }
+body:has(#mv-reader-state[hidden]) :is(#mv-reader-bookmark, #mv-reader-resume, #mv-reader-conflict) { display: none !important; }
+
+/* Settings panel: a side drawer, or a bottom sheet on small screens */
+.mv-reader-panel { position: fixed; z-index: 28; top: var(--mv-bar-height); right: 0; bottom: 0; width: 340px; overflow-y: auto; overscroll-behavior: contain; padding: .75rem 1.25rem 2rem; border-left: 1px solid var(--mv-line); background: var(--mv-panel); }
+body.mangaverse-reader .mv-reader-panel:focus { outline: none; }
+.mv-panel-head { display: flex; align-items: center; justify-content: space-between; margin-right: -.5rem; }
+body.mangaverse-reader .mv-reader-panel :is(h2, h3) { margin: 0; color: var(--mv-fg); font-family: inherit; font-size: 16px; font-weight: 650; line-height: 1.4; }
+body.mangaverse-reader .mv-reader-panel h3 { font-size: 14px; }
+.mv-panel-group { display: grid; gap: 1.1rem; padding: 1rem 0; }
+.mv-panel-group + .mv-panel-group { border-top: 1px solid var(--mv-line); }
+.mv-field { position: relative; display: grid; gap: .5rem; }
+body.mangaverse-reader .mv-field > label { margin: 0; color: var(--mv-muted); font-size: 13px; font-weight: 500; }
+.mv-panel-group:has(#mv-reader-direction:disabled) .mv-field--direction { opacity: .55; }
+.mv-panel-group:has(#mv-reader-autoscroll:disabled) .mv-field--scroll { opacity: .4; }
+body.mangaverse-reader .mv-reader-panel input[type="range"] { width: 100%; height: 24px; margin: 0; padding: 0; accent-color: var(--mv-accent); }
+body.mangaverse-reader .mv-reader-panel input[type="text"]:is(input, :focus) { width: 100%; height: 42px; margin: 0; padding: 0 .75rem; border: 1px solid var(--mv-line); border-radius: 10px; background: var(--mv-soft) !important; color: var(--mv-fg) !important; font: inherit; font-size: 16px; }
+body.mangaverse-reader .mv-switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; color: var(--mv-fg); font-size: 14px; cursor: pointer; }
+body.mangaverse-reader .mv-switch input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0; border: 0; border-radius: 99px; background: var(--mv-line); cursor: pointer; transition: background .15s; }
+body.mangaverse-reader .mv-switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; margin: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .4); transform: none; transition: left .15s; }
+body.mangaverse-reader .mv-switch input:checked { background: var(--mv-accent); }
+body.mangaverse-reader .mv-switch input:checked::before { left: 21px; }
+body.mangaverse-reader .mv-segments button:disabled { opacity: 1; background: transparent; color: var(--mv-muted); }
+/* The native select stays the source of truth; script adds these buttons over it. */
+.mv-segments { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--mv-soft); }
+body.mangaverse-reader .mv-segments button { flex: 1; min-height: 36px; padding: 0 .35rem; border-radius: 9px; background: transparent; color: var(--mv-muted); font-size: 13px; }
+body.mangaverse-reader .mv-segments button[aria-pressed="true"] { background: var(--mv-accent); color: var(--mv-on-accent); }
+body.mangaverse-reader select.mv-segmented { position: absolute; bottom: 0; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+#mv-reader-bookmarks { display: grid; gap: .35rem; max-height: 14rem; overflow: auto; margin: 0; padding: 0; list-style: none; color: var(--mv-muted); font-size: 14px; }
+body.mangaverse-reader #mv-reader-bookmarks button { width: 100%; padding-block: .6rem; text-align: start; overflow-wrap: anywhere; }
+.mv-reader-sync { margin: 0; color: var(--mv-muted); font-size: 13px; }
+body.mangaverse-reader .mv-reader-panel summary { color: var(--mv-fg); font-size: 14px; font-weight: 600; cursor: pointer; }
+.mv-shortcuts { display: grid; gap: .5rem; margin: 1rem 0 0; font-size: 13px; }
+.mv-shortcuts div { display: flex; justify-content: space-between; gap: 1rem; }
+.mv-shortcuts dd { margin: 0; color: var(--mv-muted); text-align: end; }
+body.mangaverse-reader kbd { padding: .15rem .45rem; border: 1px solid var(--mv-line); border-radius: 6px; background: var(--mv-soft); color: var(--mv-fg); font: 600 12px/1.4 ui-monospace, monospace; }
+
+/* Pages */
+#mv-reader-status, .mangaverse-reader noscript p { margin: 0; padding: 28vh 1rem; text-align: center; color: var(--mv-muted); font-size: 17px; }
+#mv-reader-pages { width: 100%; max-width: 800px; margin: 0 auto; padding: 0; line-height: 0; }
+.mv-reader-page { position: relative; width: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--mv-bg); }
+.mv-reader-page img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+.mv-reader-image-error { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem; text-align: center; line-height: 1.5; }
+#mangaverse-reader-root:is([data-mode="single"], [data-mode="spread"]) #mv-reader-pages { display: flex; max-width: 1440px; align-items: stretch; touch-action: pan-y pinch-zoom; }
+#mangaverse-reader-root:not([data-mode="vertical"]) #mv-reader-pages[data-direction="rtl"] { flex-direction: row-reverse; }
+#mangaverse-reader-root:is([data-mode="single"], [data-mode="spread"]) .mv-reader-page { flex: 1 1 0; min-width: 0; height: 100%; }
+#mangaverse-reader-root:is([data-mode="single"], [data-mode="spread"]) .mv-reader-page img { object-fit: contain; }
+#mangaverse-reader-root[data-mode="spread"] .mv-reader-page:not([hidden]):has(~ .mv-reader-page:not([hidden])) img { object-position: right; }
+#mangaverse-reader-root[data-mode="spread"] .mv-reader-page:not([hidden]) ~ .mv-reader-page:not([hidden]) img { object-position: left; }
+#mangaverse-reader-root[data-mode="spread"] [data-direction="rtl"] .mv-reader-page:not([hidden]):has(~ .mv-reader-page:not([hidden])) img { object-position: left; }
+#mangaverse-reader-root[data-mode="spread"] [data-direction="rtl"] .mv-reader-page:not([hidden]) ~ .mv-reader-page:not([hidden]) img { object-position: right; }
+#mangaverse-reader-root[data-fit="width"]:is([data-mode="single"], [data-mode="spread"]) .mv-reader-page { overflow: auto; }
+#mangaverse-reader-root[data-fit="width"]:is([data-mode="single"], [data-mode="spread"]) .mv-reader-page img { height: auto; }
+/* Shade only mounted slices without filtering large decoded image surfaces. */
+.mv-reader-page--mounted::before, .mv-reader-page--mounted::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.mv-reader-page--mounted::before { background: #000; opacity: calc(1 - var(--mv-brightness, 1)); z-index: 2; }
+.mv-reader-page--mounted::after { background: #b78c4b; opacity: var(--mv-sepia); z-index: 1; }
+
+/* Side arrows in paged modes */
+body.mangaverse-reader #mv-reader-paging button { position: fixed; z-index: 15; top: 50%; display: grid; place-items: center; place-content: center; width: 48px; height: 72px; padding: 0; border-radius: 14px; background: var(--mv-bar); font-size: 0; transform: translateY(-50%); }
+body.mangaverse-reader #mv-reader-previous, body.mangaverse-reader #mv-reader-paging[data-direction="rtl"] #mv-reader-next { left: 12px; right: auto; }
+body.mangaverse-reader #mv-reader-next, body.mangaverse-reader #mv-reader-paging[data-direction="rtl"] #mv-reader-previous { right: 12px; left: auto; }
+#mv-reader-paging[data-direction="rtl"] button::before { transform: scaleX(-1); }
+body.mv-panel-open #mv-reader-paging button { margin-right: 340px; }
+
+/* End of chapter */
+#mv-reader-chapters { display: flex; justify-content: center; gap: .75rem; max-width: 800px; margin: 0 auto; padding: 2.5rem 1rem 7rem; }
+#mangaverse-reader-root:not([data-mode="vertical"])[data-mode] #mv-reader-chapters { display: none; }
+body.mangaverse-reader #mv-reader-chapters a { flex: 1; max-width: 300px; padding: .9rem 1rem; border: 1px solid var(--mv-line); border-radius: 12px; background: var(--mv-soft); color: var(--mv-fg); font-weight: 600; text-align: center; text-decoration: none; }
+body.mangaverse-reader #mv-reader-chapters a[rel="next"] { border-color: transparent; background: var(--mv-accent); color: var(--mv-on-accent); }
+
+@media (max-width: 640px) {
+  .mv-reader-panel { top: auto; left: 0; width: auto; max-height: 75vh; max-height: 75dvh; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); border: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 50px rgb(0 0 0 / .5); }
+  body.mv-panel-open #mv-reader-paging button { margin-right: 0; }
+  body.mangaverse-reader .mv-reader-chapter-quick a { width: 44px; justify-content: center; gap: 0; padding: 0; font-size: 0; }
+  body.mangaverse-reader #mv-reader-paging button { width: 40px; opacity: .8; }
+}
+@media (prefers-reduced-motion: reduce) { .mv-reader-toolbar, .mv-reader-dock { transition: none; } }

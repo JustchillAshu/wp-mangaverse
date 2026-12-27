@@ -1,0 +1,105 @@
+<?php
+/**
+ * Plugin settings — single flat option array with defaults (spec §5, §9 Phase 2).
+ *
+ * @package WP_Mangaverse
+ */
+
+namespace WP_Mangaverse;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Settings {
+
+	public const OPTION = 'wp_mangaverse_settings';
+
+	private static ?Settings $instance = null;
+
+	private array $data = array();
+
+	private function __construct() {
+		$stored                = get_option( self::OPTION, array() );
+		$this->data            = wp_parse_args( is_array( $stored ) ? $stored : array(), self::defaults() );
+	}
+
+	public static function instance(): Settings {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+
+		return self::$instance;
+	}
+
+	/**
+	 * Defaults for every subsystem. Storage credentials default to empty —
+	 * drivers report is_configured() = false until filled in the admin.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function defaults(): array {
+		return array(
+			// Storage (spec §5).
+			'storage_driver'       => 'local',
+			'local_subdir'         => 'manga',
+			// S3-compatible (also used by R2 with derived endpoint).
+			's3_endpoint'          => '',
+			's3_region'            => 'auto',
+			's3_bucket'            => '',
+			's3_key'               => '',
+			's3_secret'            => '',
+			's3_force_path_style'  => true,
+			// Cloudflare R2 shortcuts (endpoint derived from account id).
+			'r2_account_id'        => '',
+			// BunnyCDN Storage.
+			'bunny_storage_zone'   => '',
+			'bunny_api_key'        => '',
+			'bunny_region'         => 'de',
+			'bunny_cdn_url'        => '',   // Pull-zone base URL, e.g. https://manga.b-cdn.net
+			// Image pipeline (spec §9 Phase 2).
+			'image_format'         => 'webp',   // webp | avif | original.
+			'image_quality'        => 82,
+			'image_max_dimension'  => 2560,
+			// Ingestion queue.
+			'queue_backend'        => 'auto',   // auto | cron.
+			'queue_batch_size'     => 5,
+			// Reader/preview defaults used by locking (spec §7).
+			'preview_pages'        => 3,
+		);
+	}
+
+	/**
+	 * @param mixed $default Default when key is unknown.
+	 * @return mixed
+	 */
+	public function get( string $key, $default = null ) {
+		if ( array_key_exists( $key, $this->data ) ) {
+			return $this->data[ $key ];
+		}
+
+		return $default;
+	}
+
+	public function set( string $key, $value ): void {
+		$this->data[ $key ] = $value;
+		$this->save();
+	}
+
+	/**
+	 * @param array<string, mixed> $values Partial update.
+	 */
+	public function update( array $values ): void {
+		$this->data = array_merge( $this->data, $values );
+		$this->save();
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function all(): array {
+		return $this->data;
+	}
+
+	public function save(): void {
+		update_option( self::OPTION, $this->data );
+	}
+}
