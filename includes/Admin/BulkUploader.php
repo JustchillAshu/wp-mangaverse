@@ -7,6 +7,7 @@
 
 namespace WP_Mangaverse\Admin;
 
+use WP_Mangaverse\Core\Capabilities;
 use WP_Mangaverse\Media\CodecDetector;
 use WP_Mangaverse\Media\IngestionQueue;
 
@@ -34,6 +35,11 @@ final class BulkUploader {
 		);
 	}
 
+	/** User ID to limit jobs to, or 0 when the user may manage everyone's. */
+	private static function job_scope(): int {
+		return current_user_can( Capabilities::EDIT_OTHERS_SERIES ) ? 0 : get_current_user_id();
+	}
+
 	public static function render_page(): void {
 		if ( ! current_user_can( 'mangaverse_upload_chapters' ) ) {
 			wp_die( esc_html__( 'You do not have permission to upload chapters.', 'wp-mangaverse' ) );
@@ -48,6 +54,8 @@ final class BulkUploader {
 				'order'          => 'ASC',
 			)
 		);
+		// Only offer series this user may edit; enqueue_bulk() enforces the same rule.
+		$series = array_filter( $series, static fn( \WP_Post $post ): bool => current_user_can( 'edit_post', $post->ID ) );
 		$nonce  = wp_create_nonce( 'mangaverse_queue_action' );
 		?>
 		<div class="wrap mangaverse-bulk-uploader">
@@ -291,6 +299,10 @@ final class BulkUploader {
 			wp_die( esc_html__( 'Please select a valid series.', 'wp-mangaverse' ) );
 		}
 
+		if ( ! current_user_can( 'edit_post', $series_id ) ) {
+			wp_die( esc_html__( 'You can only upload chapters to series you are allowed to edit.', 'wp-mangaverse' ), '', array( 'response' => 403 ) );
+		}
+
 		if ( ! preg_match( '/^[0-9]{1,4}(?:\.[0-9]{1,2})?$/', $chapter_number ) ) {
 			wp_die( esc_html__( 'Invalid chapter number format.', 'wp-mangaverse' ) );
 		}
@@ -372,6 +384,12 @@ final class BulkUploader {
 		}
 
 		$queue = IngestionQueue::instance();
+		$job   = $queue->get_job( $job_id );
+		$scope = self::job_scope();
+
+		if ( ! $job || ( $scope && (int) $job->user_id !== $scope ) ) {
+			wp_send_json_error( __( 'Permission denied.', 'wp-mangaverse' ), 403 );
+		}
 
 		if ( 'retry' === $action ) {
 			$ok = $queue->retry( $job_id );
@@ -396,7 +414,7 @@ final class BulkUploader {
 		}
 
 		$queue = IngestionQueue::instance();
-		$jobs  = $queue->get_jobs( array( 'limit' => 50 ) );
+		$jobs  = $queue->get_jobs( array( 'limit' => 50, 'user_id' => self::job_scope() ) );
 
 		wp_send_json_success(
 			array(
@@ -417,7 +435,7 @@ final class BulkUploader {
 					},
 					$jobs
 				),
-				'counts' => $queue->count_by_status(),
+				'counts' => $queue->count_by_status( self::job_scope() ),
 			)
 		);
 	}

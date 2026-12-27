@@ -157,7 +157,7 @@ final class IngestionQueue {
 	}
 
 	/**
-	 * @param array{status?:string,type?:string,limit?:int,offset?:int} $args
+	 * @param array{status?:string,type?:string,user_id?:int,limit?:int,offset?:int} $args
 	 * @return object[]
 	 */
 	public function get_jobs( array $args = array() ): array {
@@ -176,6 +176,11 @@ final class IngestionQueue {
 			$params[] = (string) $args['type'];
 		}
 
+		if ( ! empty( $args['user_id'] ) ) {
+			$where[]  = 'user_id = %d';
+			$params[] = (int) $args['user_id'];
+		}
+
 		$limit  = max( 1, min( 200, (int) ( $args['limit'] ?? 25 ) ) );
 		$offset = max( 0, (int) ( $args['offset'] ?? 0 ) );
 
@@ -187,9 +192,10 @@ final class IngestionQueue {
 	}
 
 	/**
+	 * @param int $user_id Count only this user's jobs; 0 counts all.
 	 * @return array<string, int>
 	 */
-	public function count_by_status(): array {
+	public function count_by_status( int $user_id = 0 ): array {
 		global $wpdb;
 
 		$counts = array(
@@ -201,7 +207,7 @@ final class IngestionQueue {
 		);
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$this->table()} GROUP BY status" );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) AS total FROM {$this->table()} WHERE (%d = 0 OR user_id = %d) GROUP BY status", $user_id, $user_id ) );
 
 		foreach ( (array) $rows as $row ) {
 			$counts[ (string) $row->status ] = (int) $row->total;
