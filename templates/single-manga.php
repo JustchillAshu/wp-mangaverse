@@ -58,9 +58,9 @@ get_header();
 					</dl>
 					<?php if ( $first ) : ?>
 						<p class="mangaverse-actions">
-							<a class="mangaverse-button mangaverse-button--primary" href="<?php echo esc_url( $first['url'] ); ?>"><?php esc_html_e( 'Start reading', 'wp-mangaverse' ); ?></a>
+							<a class="wp-element-button mangaverse-button" href="<?php echo esc_url( $first['url'] ); ?>"><?php esc_html_e( 'Start reading', 'wp-mangaverse' ); ?></a>
 							<?php if ( $latest && $latest['id'] !== $first['id'] ) : ?>
-								<a class="mangaverse-button" href="<?php echo esc_url( $latest['url'] ); ?>"><?php esc_html_e( 'Latest chapter', 'wp-mangaverse' ); ?></a>
+								<a class="wp-element-button mangaverse-button mangaverse-button--secondary" href="<?php echo esc_url( $latest['url'] ); ?>"><?php esc_html_e( 'Latest chapter', 'wp-mangaverse' ); ?></a>
 							<?php endif; ?>
 						</p>
 					<?php endif; ?>
