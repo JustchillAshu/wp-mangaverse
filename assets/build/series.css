@@ -8,14 +8,44 @@
 .mangaverse-cover img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; object-fit: cover; }
 .mangaverse-cover > span { font-size: 4rem; font-weight: 700; line-height: 1; opacity: .3; }
 
-.mangaverse-archive__header h1 { margin: 0 0 1.5rem; }
-.mangaverse-archive__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2rem 1.25rem; }
+.mangaverse-archive__header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-bottom: 1.25rem; }
+.mangaverse-archive__header h1 { margin: 0; }
+.mangaverse-archive__header p { margin: 0; opacity: .7; }
+.mangaverse-archive__back, .mangaverse-archive__description { flex-basis: 100%; }
+.mangaverse-archive a.mangaverse-archive__back { color: var(--mv-accent); font-size: .9rem; text-decoration: none; }
+.mangaverse-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.mangaverse-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 2rem; padding: .75rem; border: 1px solid var(--mv-line); border-radius: 12px; background: color-mix(in srgb, currentColor 3%, transparent); }
+.mangaverse-filters label { position: relative; flex: 0 1 auto; margin: 0; }
+.mangaverse-filters .mangaverse-filters__search { flex: 1 1 200px; }
+.mangaverse-archive .mangaverse-filters :is(input, select) { width: 100%; height: 44px; margin: 0; padding: 0 .85rem; border: 1px solid var(--mv-line); border-radius: 8px; box-shadow: none; font: inherit; font-size: .95rem; line-height: 1.2; }
+.mangaverse-archive .mangaverse-filters select { padding-right: 2.2rem; }
+.mangaverse-archive .mangaverse-filters :is(input, select):focus { border-color: var(--mv-accent); outline: 2px solid var(--mv-accent-soft); }
+.mangaverse-archive .mangaverse-filters button { height: 44px; margin: 0; padding: 0 1.4rem; }
+.mangaverse-archive a.mangaverse-filters__clear { padding: 0 .5rem; color: var(--mv-accent); }
+
+.mangaverse-archive__grid { display: grid; grid-template-columns: repeat(var(--mv-columns, 6), minmax(0, 1fr)); gap: 2rem 1.25rem; }
 .mangaverse-archive .mangaverse-card { min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .mangaverse-card a { display: block; color: inherit; text-decoration: none; }
+.mangaverse-card .mangaverse-cover { position: relative; }
+.mangaverse-card .mangaverse-card__type { position: absolute; bottom: .5rem; left: .5rem; padding: .2rem .55rem; border-radius: 6px; background: rgb(0 0 0 / .72); color: #fff; font-size: .72rem; font-style: normal; font-weight: 600; line-height: 1.4; }
 .mangaverse-card .mangaverse-cover { transition: transform .18s ease, box-shadow .18s ease; }
-.mangaverse-card a:hover .mangaverse-cover { transform: translateY(-4px); box-shadow: 0 12px 28px rgb(0 0 0 / .22); }
+.mangaverse-card__link:hover .mangaverse-cover { transform: translateY(-4px); box-shadow: 0 12px 28px rgb(0 0 0 / .22); }
 .mangaverse-archive .mangaverse-card h2 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: .75rem 0 0; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
-.mangaverse-card p { margin: .2rem 0 0; font-size: .85rem; opacity: .7; }
+.mangaverse-card p { margin: .3rem 0 0; font-size: .8rem; opacity: .7; }
+.mangaverse-archive .mangaverse-card a.mangaverse-card__chapter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; margin-top: .5rem; padding: .35rem .6rem; border-radius: 7px; background: var(--mv-soft); font-size: .82rem; font-weight: 600; }
+.mangaverse-archive .mangaverse-card a.mangaverse-card__chapter:hover { background: var(--mv-accent-soft); color: var(--mv-accent); }
+.mangaverse-card__chapter time { font-weight: 400; opacity: .7; }
+
+.mangaverse-archive .mangaverse-pagination { margin: 2.75rem 0 0; padding: 0; border: 0; }
+.mangaverse-pagination .nav-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; }
+.mangaverse-archive .mangaverse-pagination .page-numbers { display: inline-grid; place-items: center; min-width: 44px; height: 44px; margin: 0; padding: 0 .8rem; border: 1px solid var(--mv-line); border-radius: 8px; background: transparent; color: inherit; font-weight: 600; line-height: 1; text-decoration: none; }
+.mangaverse-archive .mangaverse-pagination a.page-numbers:hover { border-color: var(--mv-accent); color: var(--mv-accent); }
+.mangaverse-archive .mangaverse-pagination .page-numbers.current { border-color: var(--mv-accent); background: var(--mv-accent-soft); color: var(--mv-accent); }
+.mangaverse-archive .mangaverse-pagination .page-numbers.dots { min-width: 24px; padding: 0; border: 0; }
+.mangaverse-empty { padding: 4rem 1rem; border: 1px dashed var(--mv-line); border-radius: 12px; text-align: center; }
+.mangaverse-empty p { margin: 0 0 .5rem; }
+.mangaverse-empty a { color: var(--mv-accent); }
 
 .mangaverse-series__header { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 2.25rem; align-items: start; }
 .mangaverse-series__header .mangaverse-cover { box-shadow: 0 14px 36px rgb(0 0 0 / .22); }
@@ -31,7 +61,7 @@
 .mangaverse-facts dd { margin: 0; font-weight: 600; }
 .mangaverse-facts a { color: inherit; text-decoration: none; }
 .mangaverse-facts a:hover { color: var(--mv-accent); }
-.mangaverse-card a:hover h2 { color: var(--mv-accent); }
+.mangaverse-card__link:hover h2 { color: var(--mv-accent); }
 .mangaverse-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
 /* Colors, shape and hover of the main button come from the theme's .wp-element-button. */
 .mangaverse-series a.mangaverse-button { padding: .75rem 1.5rem; font-weight: 600; text-decoration: none; }
@@ -53,9 +83,13 @@
 :is(.mangaverse-series, .mangaverse-archive) a:focus-visible { outline: 2px solid var(--mv-accent); outline-offset: 3px; }
 .mangaverse-chapter-list a:focus-visible { outline-offset: -3px; }
 
+@media (max-width: 1000px) { .mangaverse-archive__grid { grid-template-columns: repeat(var(--mv-columns-tablet, 4), minmax(0, 1fr)); } }
 @media (max-width: 640px) {
+  .mangaverse-filters label { flex: 1 1 calc(50% - .3rem); }
+  .mangaverse-filters .mangaverse-filters__search { flex-basis: 100%; }
+  .mangaverse-archive .mangaverse-filters button { flex: 1; }
   .mangaverse-series, .mangaverse-archive { padding-block: 1.5rem 2.5rem; }
-  .mangaverse-archive__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+  .mangaverse-archive__grid { grid-template-columns: repeat(var(--mv-columns-phone, 2), minmax(0, 1fr)); gap: 1.5rem .9rem; }
   .mangaverse-series__header { grid-template-columns: 1fr; gap: 1.25rem; }
   .mangaverse-series__header .mangaverse-cover { width: 170px; }
   .mangaverse-actions .mangaverse-button { flex: 1; text-align: center; white-space: nowrap; }

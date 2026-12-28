@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class ChapterList {
 	public static function enqueue_styles(): void {
-		if ( is_post_type_archive( 'manga_series' ) || ( is_singular( 'manga_series' ) && ! get_query_var( 'mangaverse_chapter' ) ) ) {
+		if ( Catalog::is_catalog() || ( is_singular( 'manga_series' ) && ! get_query_var( 'mangaverse_chapter' ) ) ) {
 			wp_enqueue_style( 'mangaverse-series', WP_MANGAVERSE_URL . 'assets/build/series.css', array(), (string) filemtime( WP_MANGAVERSE_DIR . 'assets/build/series.css' ) );
 		}
 	}

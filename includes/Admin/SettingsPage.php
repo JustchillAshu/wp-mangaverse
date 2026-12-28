@@ -95,6 +95,9 @@ final class SettingsPage {
 		$range  = static fn( string $key, int $min, int $max ): int => max( $min, min( $max, (int) ( $input[ $key ] ?? $current[ $key ] ) ) );
 
 		$values = array(
+			'catalog_per_page'    => $range( 'catalog_per_page', 1, 100 ),
+			'catalog_columns'     => $range( 'catalog_columns', 2, 8 ),
+			'catalog_columns_phone' => $range( 'catalog_columns_phone', 1, 3 ),
 			'image_format'        => in_array( $text( 'image_format' ), array( 'webp', 'avif', 'original' ), true ) ? $text( 'image_format' ) : $current['image_format'],
 			'image_quality'       => $range( 'image_quality', 40, 100 ),
 			'image_max_dimension' => $range( 'image_max_dimension', 800, 8000 ),
@@ -271,6 +274,27 @@ final class SettingsPage {
 
 			<form method="post" action="<?php echo esc_url( self::url() ); ?>">
 				<?php wp_nonce_field( 'mangaverse_settings' ); ?>
+
+				<section class="mv-card">
+					<h2><?php esc_html_e( 'Series catalog', 'wp-mangaverse' ); ?></h2>
+					<p><?php echo wp_kses( sprintf( /* translators: %s: link to the catalog. */ __( 'How the %s and the genre, tag and author pages list your series.', 'wp-mangaverse' ), '<a href="' . esc_url( (string) get_post_type_archive_link( PostTypes::POST_TYPE ) ) . '">' . esc_html__( 'catalog page', 'wp-mangaverse' ) . '</a>' ), array( 'a' => array( 'href' => array() ) ) ); ?></p>
+					<div class="mv-fields">
+						<div class="mv-field">
+							<label for="mv-per-page"><?php esc_html_e( 'Series per page', 'wp-mangaverse' ); ?></label>
+							<input type="number" id="mv-per-page" name="catalog_per_page" min="1" max="100" value="<?php echo esc_attr( (string) $values['catalog_per_page'] ); ?>">
+							<p class="description"><?php esc_html_e( '1 to 100. A multiple of the columns fills every row, such as 24 with 6 columns.', 'wp-mangaverse' ); ?></p>
+						</div>
+						<div class="mv-field">
+							<label for="mv-columns"><?php esc_html_e( 'Columns on computers', 'wp-mangaverse' ); ?></label>
+							<select id="mv-columns" name="catalog_columns"><?php foreach ( range( 2, 8 ) as $number ) : ?><option value="<?php echo esc_attr( (string) $number ); ?>" <?php selected( (int) $values['catalog_columns'], $number ); ?>><?php echo esc_html( (string) $number ); ?></option><?php endforeach; ?></select>
+							<p class="description"><?php esc_html_e( 'Tablets show up to 4.', 'wp-mangaverse' ); ?></p>
+						</div>
+						<div class="mv-field">
+							<label for="mv-columns-phone"><?php esc_html_e( 'Columns on phones', 'wp-mangaverse' ); ?></label>
+							<select id="mv-columns-phone" name="catalog_columns_phone"><?php foreach ( range( 1, 3 ) as $number ) : ?><option value="<?php echo esc_attr( (string) $number ); ?>" <?php selected( (int) $values['catalog_columns_phone'], $number ); ?>><?php echo esc_html( (string) $number ); ?></option><?php endforeach; ?></select>
+						</div>
+					</div>
+				</section>
 
 				<section class="mv-card">
 					<h2><?php esc_html_e( 'Page images', 'wp-mangaverse' ); ?></h2>

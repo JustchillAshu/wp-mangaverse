@@ -97,7 +97,7 @@ final class RewriteRules {
 			return self::locate( 'single-manga.php', $template );
 		}
 
-		if ( is_post_type_archive( PostTypes::POST_TYPE ) ) {
+		if ( \WP_Mangaverse\Frontend\Catalog::is_catalog() ) {
 			return self::locate( 'archive-manga.php', $template );
 		}
 
