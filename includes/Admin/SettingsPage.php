@@ -386,7 +386,7 @@ final class SettingsPage {
 				<section class="mv-card">
 					<h2><?php esc_html_e( 'If you delete this plugin', 'wp-mangaverse' ); ?></h2>
 					<div class="mv-field">
-						<label class="mv-check"><input type="checkbox" name="delete_data" value="1" <?php checked( null === self::$submitted ? (bool) get_option( self::UNINSTALL_OPTION ) : ! empty( $_POST['delete_data'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing ?>> <?php esc_html_e( 'Also delete all series, chapters, bookmarks and reading history', 'wp-mangaverse' ); ?></label>
+						<label class="mv-check"><input type="checkbox" name="delete_data" value="1" <?php checked( null === self::$submitted ? (bool) get_option( self::UNINSTALL_OPTION ) : ! empty( $_POST['delete_data'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing ?>> <?php esc_html_e( 'Also delete all series, chapters, page images on this server, bookmarks and reading history', 'wp-mangaverse' ); ?></label>
 						<p class="description"><?php esc_html_e( 'Off by default, so reinstalling brings everything back. Deactivating never deletes anything.', 'wp-mangaverse' ); ?></p>
 					</div>
 				</section>

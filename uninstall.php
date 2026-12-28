@@ -22,7 +22,36 @@ if ( ! $delete_all ) {
 	return;
 }
 
-require_once __DIR__ . '/includes/Database/Tables.php';
+if ( ! defined( 'WP_MANGAVERSE_DIR' ) ) {
+	define( 'WP_MANGAVERSE_DIR', __DIR__ . '/' );
+}
+require_once __DIR__ . '/includes/Autoloader.php';
+\WP_Mangaverse\Autoloader::register();
+
+// Page images on this server. Files on S3, R2 or Bunny stay: removing them could take hours.
+$chapters = \WP_Mangaverse\Database\Tables::name( 'chapters' );
+$pages    = \WP_Mangaverse\Database\Tables::name( 'pages' );
+if ( $pages === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $pages ) ) ) {
+	$driver = new \WP_Mangaverse\Storage\Drivers\LocalDriver();
+	$last   = 0;
+	do {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$files = $wpdb->get_results( $wpdb->prepare( "SELECT g.id, g.object_key FROM {$pages} g INNER JOIN {$chapters} c ON c.id = g.chapter_id WHERE g.id > %d AND c.storage_driver = 'local' ORDER BY g.id LIMIT 1000", $last ) );
+		foreach ( $files as $file ) {
+			$driver->delete( $file->object_key );
+			$last = (int) $file->id;
+		}
+	} while ( $files );
+
+	// Only removes these folders when nothing else is in them.
+	$uploads = wp_upload_dir();
+	foreach ( array( \WP_Mangaverse\Settings::instance()->get( 'local_subdir', 'manga' ), 'manga-imports', 'manga-tmp' ) as $folder ) {
+		$folder = trim( (string) $folder, '/ ' );
+		if ( '' !== $folder && is_dir( $uploads['basedir'] . '/' . $folder ) ) {
+			@rmdir( $uploads['basedir'] . '/' . $folder ); // phpcs:ignore
+		}
+	}
+}
 
 $tables = array();
 
@@ -73,6 +102,10 @@ foreach ( $series_ids as $series_id ) {
 }
 
 foreach ( array( 'manga_genre', 'manga_tag', 'manga_author', 'manga_artist', 'manga_status', 'manga_type' ) as $taxonomy ) {
+	// The plugin is already deactivated here, so WordPress no longer knows its taxonomies.
+	if ( ! taxonomy_exists( $taxonomy ) ) {
+		register_taxonomy( $taxonomy, 'manga_series' );
+	}
 	$terms = get_terms(
 		array(
 			'taxonomy'   => $taxonomy,
@@ -88,9 +121,21 @@ foreach ( array( 'manga_genre', 'manga_tag', 'manga_author', 'manga_artist', 'ma
 	}
 }
 
+// Role and permissions.
+remove_role( \WP_Mangaverse\Core\Capabilities::SCANLATOR_ROLE );
+foreach ( array_keys( wp_roles()->roles ) as $role_name ) {
+	$role = get_role( $role_name );
+	foreach ( \WP_Mangaverse\Core\Capabilities::all_caps() as $capability ) {
+		if ( $role && isset( $role->capabilities[ $capability ] ) ) {
+			$role->remove_cap( $capability );
+		}
+	}
+}
+
 $options = array(
 	'wp_mangaverse_settings',
 	'wp_mangaverse_delete_data_on_uninstall',
+	'wp_mangaverse_default_terms_seeded',
 	'wp_mangaverse_db_version',
 	'wp_mangaverse_roles_version',
 );
