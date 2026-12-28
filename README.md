@@ -6,7 +6,7 @@ A manga, manhwa and webtoon reading platform for WordPress. Upload chapters as Z
 
 ![Version](https://img.shields.io/badge/version-0.1.0-orange) ![WordPress](https://img.shields.io/badge/WordPress-6.2%2B-21759b) ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4) ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
 
-> **Status: in development.** Reading, uploading, managing chapters, the reader library and homepage sections all work. Paid chapters are not built yet, and a few things still need testing on live services. See the [roadmap](#roadmap).
+> **Status: in development.** Reading, uploading, managing chapters, the reader library, homepage sections and paid chapters all work. A few things still need testing on live services. See the [roadmap](#roadmap).
 
 | Catalog | Series page |
 |---|---|
@@ -21,6 +21,7 @@ A manga, manhwa and webtoon reading platform for WordPress. Upload chapters as Z
 - [Installation](#installation)
 - [Publishing your first series](#publishing-your-first-series)
 - [Homepage and library](#homepage-and-library)
+- [Paid chapters](#paid-chapters)
 - [Roles](#roles)
 - [Settings](#settings)
 - [Importing from Madara](#importing-from-madara)
@@ -54,6 +55,11 @@ A manga, manhwa and webtoon reading platform for WordPress. Upload chapters as Z
 - Chapter manager to edit, schedule, lock and delete chapters, one by one or in bulk
 - Demo importer with five original illustrated series
 
+**Coins and membership**
+- Readers buy coins with WooCommerce and spend them on single chapters or a membership
+- Coins follow the order: added once paid, taken back on refunds and cancellations
+- Images of locked chapters are kept at unguessable addresses
+
 **Storage**
 - This server, Amazon S3 and compatible services, Cloudflare R2 or Bunny Storage, with a built-in connection test
 
@@ -69,6 +75,7 @@ A manga, manhwa and webtoon reading platform for WordPress. Upload chapters as Z
 |---|---|
 | WordPress | 6.2 or later |
 | PHP | 8.1 or later, with the `zip` extension and either Imagick or GD |
+| WooCommerce | Optional, to sell coins |
 | Composer | Recommended, to install Action Scheduler |
 
 ## Installation
@@ -120,6 +127,18 @@ A view counts after five seconds of reading, once per chapter every 12 hours on 
 
 **Reader library:** go to **Manga → Settings → Reader library** and choose **Create a new page for me**, or add the **Manga library** block or `[mangaverse_library]` to a page of your own.
 
+## Paid chapters
+
+1. Install WooCommerce and connect a payment method.
+2. In **Manga → Settings → Coins and membership**, click **Add coin packs** and check their prices. Any product with a **Manga coins** amount works as a pack.
+3. Set the membership price in coins and its length. A price of 0 turns membership off.
+4. Choose **Create a new page for me** as the coins page, or use the **Manga coins** block or `[mangaverse_coins]`.
+5. Lock chapters under **Manga → Chapters** and set a price. A price of 0 means members only.
+
+Memberships end by themselves and never renew automatically. Administrators can add or remove coins on a user's profile page.
+
+> Locking moves images to a secret folder only when they are stored on this server. With S3, R2 or Bunny, chapters uploaded before this feature should be uploaded again before you lock them.
+
 ## Roles
 
 | Can | Reader | Scanlator | Editor | Administrator |
@@ -139,6 +158,7 @@ Everything is under **Manga → Settings**:
 |---|---|
 | Series catalog | Series per page, columns on computers and phones |
 | Reader library | Which page holds the library |
+| Coins and membership | Coin packs, membership price and length, coins page |
 | Page images | Format (WebP, AVIF, original), quality, largest size, chapters processed per run |
 | Where images are stored | This server, Amazon S3, Cloudflare R2 or Bunny |
 | If you delete this plugin | Whether your series and chapters are deleted too (off by default) |
@@ -229,8 +249,9 @@ The `tests/*-browser.mjs` suites need [Playwright](https://playwright.dev/) with
 - [x] Chapter manager and settings page
 - [x] Catalog filters, homepage sections and view counts
 - [x] Checked with WordPress's default block themes, Yoast SEO and Rank Math
-- [ ] Live testing with S3, R2 and Bunny, and on real phones
-- [ ] Coin unlocks and early access for paid chapters
+- [x] Coins, chapter unlocks and membership with WooCommerce
+- [ ] Live testing with S3, R2 and Bunny, real card payments, and on real phones
+- [ ] Early access: locked chapters that become free on a date
 - [ ] Replacing or reordering pages in an uploaded chapter
 - [ ] Moving existing chapters between storage services
 - [ ] Continuous integration, performance benchmarks and release packages

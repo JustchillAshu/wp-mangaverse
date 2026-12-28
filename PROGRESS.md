@@ -1,10 +1,10 @@
 # Progress
 
-Last updated: 2026-12-28. Version 0.1.0, database schema 1.4.0.
+Last updated: 2026-12-28. Version 0.1.0, database schema 1.5.0.
 
-The plugin is usable from start to finish: add a series, upload chapters, manage
-them, and read them with synced progress. It is **not released**: paid chapters are
-missing and several integrations have not been tried against live services.
+The plugin is usable from start to finish: add a series, upload and manage chapters,
+sell access to them, and read them with synced progress. It is **not released**:
+several integrations have not been tried against live services.
 
 ## Phases
 
@@ -13,7 +13,7 @@ missing and several integrations have not been tried against live services.
 | 1. Foundation | Done |
 | 2. Upload, images and storage | Done; remote storage untested with live accounts |
 | 3. Reader, API, sync and SEO | Done; checked with Yoast SEO and Rank Math active |
-| 4. Community and monetization | Library, takedown state and view counts done; payments and image protection not started |
+| 4. Community and monetization | Library, takedown, view counts, coins and membership done; early access not started |
 | 5. Performance and release | Tests exist; CI, benchmarks and packaging not started |
 
 ## Done
@@ -40,6 +40,12 @@ missing and several integrations have not been tried against live services.
 - Anonymous view counts with daily totals, kept for 60 days
 - Chapter titles, canonical URLs, sitemaps, social tags and structured data
 
+**Paid chapters**
+- Coin wallet with an append-only ledger; every change runs under a per-user lock
+- Coin packs as WooCommerce products; coins follow payment, refunds and cancellations
+- Coins open one chapter or a membership; coins page, unlock panel and profile adjustments
+- Private, uncached page list for buyers; locked images at unguessable addresses
+
 ## Tests
 
 Last run 2026-12-28; all pass.
@@ -57,6 +63,7 @@ Last run 2026-12-28; all pass.
 | `catalog-integration.php` | 10 |
 | `series-list-integration.php` | 12 |
 | `series-cleanup-integration.php` | 9 |
+| `coins-integration.php` | 32, with WooCommerce active |
 | `reader-window.mjs` | Page geometry |
 | `reader-browser.mjs`, `reader-paged-browser.mjs`, `reader-controls-browser.mjs` | 36, 46, 56 |
 | `reader-state-browser.mjs` | 53 |
@@ -76,13 +83,17 @@ Run on a separate throwaway WordPress 7.2 install, not covered by the automated 
 | Plain permalinks | Pass |
 | Emulated iPhone 14 (WebKit) and Pixel 7 (Chromium) | Reading, tapping, settings, page turns and Continue pass |
 | Uninstall, keeping or deleting data | Pass, including reinstalling afterwards |
+| WooCommerce 11.4.1, checkout with cash on delivery | Buying, unlocking, joining and repeated simultaneous clicks pass |
 
-Not tried: real phones, live S3, R2 or Bunny accounts, and other classic themes such as
+The WooCommerce row was run on the development site.
+
+Not tried: real phones, real card payments, live S3, R2 or Bunny accounts, and other classic themes such as
 Astra, Kadence or GeneratePress.
 
 ## Known limits
 
-- Locked chapters cannot be opened by anyone, because there is no way to pay yet.
+- Someone who paid can copy or share the images of a chapter.
+- On S3, R2 and Bunny, locking does not move images of chapters uploaded before schema 1.5.0.
 - Pages of an uploaded chapter cannot be replaced or reordered; delete and upload it again.
 - Switching storage does not move existing chapters.
 - Guest progress is not moved to an account at login. This is deliberate, for shared devices.
@@ -93,8 +104,8 @@ Astra, Kadence or GeneratePress.
 
 ## Next
 
-1. Try live S3, R2 and Bunny accounts, real phones, and more classic themes.
-2. Decide how coins are paid for, then build unlocks and early access.
+1. Try live S3, R2 and Bunny accounts, a real card payment and refund, real phones, and more classic themes.
+2. Early access: locked chapters that become free on a date.
 3. Page replacement and storage migration tools.
 4. CI, performance benchmarks and a release package.
 
