@@ -14,7 +14,7 @@ use WP_Mangaverse\Core\Taxonomies;
 use WP_Mangaverse\Frontend\ChapterList;
 use WP_Mangaverse\Frontend\Library;
 
-get_header();
+\WP_Mangaverse\Frontend\Layout::header();
 ?>
 
 <main class="mangaverse-series" data-series-id="<?php echo esc_attr( get_queried_object_id() ); ?>">
@@ -82,4 +82,4 @@ get_header();
 </main>
 
 <?php
-get_footer();
+\WP_Mangaverse\Frontend\Layout::footer();

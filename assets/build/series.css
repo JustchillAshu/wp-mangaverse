@@ -1,10 +1,12 @@
 /*
  * Series and catalog pages. Text, headings and buttons keep the theme's own styles.
- * --mv-accent reads the accent of common themes (BuddyX, Astra, Kadence, GeneratePress,
- * block themes with a "primary" color) and otherwise falls back to the text color.
+ * --mv-accent reads the link accent of common themes (BuddyX, Astra, Kadence, GeneratePress).
+ * Others get the text color: a block theme's "primary" color is often unreadable as text.
  */
-.mangaverse-series, .mangaverse-archive, .mangaverse-library, .mangaverse-list { --mv-accent: var(--bx-color-accent-text, var(--ast-global-color-0, var(--global-palette1, var(--accent, var(--wp--preset--color--primary, currentColor))))); --mv-accent-soft: color-mix(in srgb, var(--mv-accent) 10%, transparent); --mv-line: color-mix(in srgb, currentColor 14%, transparent); --mv-soft: color-mix(in srgb, currentColor 7%, transparent); }
+.mangaverse-series, .mangaverse-archive, .mangaverse-library, .mangaverse-list { --mv-accent: var(--bx-color-accent-text, var(--ast-global-color-0, var(--global-palette1, var(--accent, currentColor)))); --mv-accent-soft: color-mix(in srgb, var(--mv-accent) 10%, transparent); --mv-line: color-mix(in srgb, currentColor 14%, transparent); --mv-soft: color-mix(in srgb, currentColor 7%, transparent); }
 .mangaverse-series, .mangaverse-archive { box-sizing: border-box; width: 100%; max-width: 1120px; margin-inline: auto; padding-block: 2.5rem 3.5rem; }
+/* Block themes leave side spacing to the page content. */
+.wp-site-blocks > :is(.mangaverse-series, .mangaverse-archive) { max-width: 1180px; padding-inline: 30px; }
 .mangaverse-cover { display: grid; place-items: center; overflow: hidden; aspect-ratio: 2 / 3; border-radius: 12px; background: var(--mv-soft); }
 .mangaverse-cover img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; object-fit: cover; }
 .mangaverse-cover > span { font-size: 4rem; font-weight: 700; line-height: 1; opacity: .3; }
@@ -90,6 +92,7 @@
   .mangaverse-filters .mangaverse-filters__search { flex-basis: 100%; }
   .mangaverse-archive .mangaverse-filters button { flex: 1; }
   .mangaverse-series, .mangaverse-archive { padding-block: 1.5rem 2.5rem; }
+  .wp-site-blocks > :is(.mangaverse-series, .mangaverse-archive) { padding-inline: 20px; }
   .mangaverse-archive__grid { grid-template-columns: repeat(var(--mv-columns-phone, 2), minmax(0, 1fr)); gap: 1.5rem .9rem; }
   .mangaverse-series__header { grid-template-columns: 1fr; gap: 1.25rem; }
   .mangaverse-series__header .mangaverse-cover { width: 170px; }

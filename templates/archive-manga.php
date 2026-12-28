@@ -14,7 +14,7 @@ use WP_Mangaverse\Core\PostTypes;
 use WP_Mangaverse\Frontend\Catalog;
 use WP_Mangaverse\Frontend\Library;
 
-get_header();
+\WP_Mangaverse\Frontend\Layout::header();
 ?>
 
 <main class="mangaverse-archive">
@@ -59,4 +59,4 @@ get_header();
 </main>
 
 <?php
-get_footer();
+\WP_Mangaverse\Frontend\Layout::footer();
