@@ -16,6 +16,7 @@
 
 namespace WP_Mangaverse\Media;
 
+use WP_Mangaverse\Core\Access;
 use WP_Mangaverse\Database\Tables;
 use WP_Mangaverse\Settings;
 use WP_Mangaverse\Storage\Contracts\StorageDriverInterface;
@@ -580,6 +581,7 @@ final class IngestionQueue {
 
 		$chapter_id  = (int) $wpdb->insert_id;
 		$object_keys = array();
+		$folder      = Access::folder( $series_id, $chapter_id );
 		$page_index  = 0;
 		$skipped     = (int) $extracted['skipped'];
 		$detector    = new CodecDetector();
@@ -611,7 +613,7 @@ final class IngestionQueue {
 				$page_index++;
 
 				$extension  = (string) ( $detector->extension( $optimized['format'] ) ?: 'bin' );
-				$object_key = sprintf( '%d/%d/%03d.%s', $series_id, $chapter_id, $page_index, $extension );
+				$object_key = sprintf( '%s/%03d.%s', $folder, $page_index, $extension );
 
 				if ( ! $driver->store( $object_key, $optimized['path'], $optimized['mime'] ) ) {
 					@unlink( $optimized['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink

@@ -44,6 +44,10 @@ final class Settings {
 			'catalog_columns_phone' => 2,
 			// Page holding the reader library.
 			'library_page'         => 0,
+			// Coins and membership. A price of 0 turns membership off.
+			'coins_page'           => 0,
+			'membership_price'     => 0,
+			'membership_days'      => 30,
 			// Storage (spec §5).
 			'storage_driver'       => 'local',
 			'local_subdir'         => 'manga',

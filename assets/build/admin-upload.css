@@ -102,3 +102,5 @@
 .mv-settings .mv-demo { margin-top: 28px; }
 .mv-demo__covers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .mv-demo__covers img { display: block; width: 100%; height: auto; border-radius: 6px; }
+
+.mv-packs { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; }

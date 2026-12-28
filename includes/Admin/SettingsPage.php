@@ -13,8 +13,10 @@ use WP_Mangaverse\Core\Capabilities;
 use WP_Mangaverse\Core\PostTypes;
 use WP_Mangaverse\Core\SeriesCleaner;
 use WP_Mangaverse\Database\Tables;
+use WP_Mangaverse\Frontend\CoinShop;
 use WP_Mangaverse\Frontend\Library;
 use WP_Mangaverse\Integrations\DemoImporter;
+use WP_Mangaverse\Integrations\WooCommerce;
 use WP_Mangaverse\Media\ImageOptimizer;
 use WP_Mangaverse\Settings;
 use WP_Mangaverse\Storage\Drivers\BunnyDriver;
@@ -100,6 +102,9 @@ final class SettingsPage {
 			'catalog_per_page'    => $range( 'catalog_per_page', 1, 100 ),
 			'catalog_columns'     => $range( 'catalog_columns', 2, 8 ),
 			'catalog_columns_phone' => $range( 'catalog_columns_phone', 1, 3 ),
+			'coins_page'          => absint( $input['coins_page'] ?? $current['coins_page'] ),
+			'membership_price'    => $range( 'membership_price', 0, 1000000 ),
+			'membership_days'     => $range( 'membership_days', 1, 3650 ),
 			'library_page'        => absint( $input['library_page'] ?? $current['library_page'] ),
 			'image_format'        => in_array( $text( 'image_format' ), array( 'webp', 'avif', 'original' ), true ) ? $text( 'image_format' ) : $current['image_format'],
 			'image_quality'       => $range( 'image_quality', 40, 100 ),
@@ -177,6 +182,9 @@ final class SettingsPage {
 		if ( 'new' === ( $_POST['library_page'] ?? '' ) ) {
 			$values['library_page'] = Library::create_page();
 		}
+		if ( 'new' === ( $_POST['coins_page'] ?? '' ) ) {
+			$values['coins_page'] = CoinShop::create_page();
+		}
 		Settings::instance()->update( $values );
 		update_option( self::UNINSTALL_OPTION, empty( $_POST['delete_data'] ) ? 0 : 1, false );
 
@@ -195,6 +203,10 @@ final class SettingsPage {
 			array_map( array( SeriesCleaner::class, 'purge' ), $orphans );
 			/* translators: %d: number of series. */
 			$notice = array( 'ok' => true, 'message' => sprintf( _n( 'Leftovers of %d deleted series removed.', 'Leftovers of %d deleted series removed.', count( $orphans ), 'wp-mangaverse' ), count( $orphans ) ) );
+		} elseif ( 'packs' === $action ) {
+			$notice = WooCommerce::create_packs()
+				? array( 'ok' => true, 'message' => __( 'Three coin packs were added to your products. Check their prices before you sell them.', 'wp-mangaverse' ) )
+				: array( 'ok' => false, 'message' => __( 'No packs were added. WooCommerce must be active, and you must not have coin packs yet.', 'wp-mangaverse' ) );
 		} elseif ( 'remove' === $action ) {
 			$count  = DemoImporter::remove();
 			/* translators: %d: number of series. */
@@ -322,6 +334,38 @@ final class SettingsPage {
 				</section>
 
 				<section class="mv-card">
+					<h2><?php esc_html_e( 'Coins and membership', 'wp-mangaverse' ); ?></h2>
+					<p><?php esc_html_e( 'Readers buy coins with WooCommerce and spend them on single chapters or a membership that opens every locked chapter. Lock chapters under Manga → Chapters.', 'wp-mangaverse' ); ?></p>
+					<?php if ( ! WooCommerce::is_active() ) : ?>
+						<p class="mv-note"><?php esc_html_e( 'Install and activate WooCommerce to sell coins.', 'wp-mangaverse' ); ?></p>
+					<?php elseif ( ! WooCommerce::packs() ) : ?>
+						<p class="mv-note"><?php esc_html_e( 'You have no coin packs yet. Add a product and fill in “Manga coins” under Product data, or let us add three to start with:', 'wp-mangaverse' ); ?> <button type="submit" class="button" form="mv-packs" name="mangaverse_demo" value="packs"><?php esc_html_e( 'Add coin packs', 'wp-mangaverse' ); ?></button></p>
+					<?php else : ?>
+						<ul class="mv-packs"><?php foreach ( WooCommerce::packs() as $pack ) : ?><li><a href="<?php echo esc_url( (string) get_edit_post_link( $pack->get_id() ) ); ?>"><?php echo esc_html( $pack->get_name() ); ?></a> <?php echo wp_kses_post( $pack->get_price_html() ); ?></li><?php endforeach; ?></ul>
+					<?php endif; ?>
+					<div class="mv-fields">
+						<div class="mv-field">
+							<label for="mv-member-price"><?php esc_html_e( 'Membership price in coins', 'wp-mangaverse' ); ?></label>
+							<input type="number" id="mv-member-price" name="membership_price" min="0" max="1000000" value="<?php echo esc_attr( (string) $values['membership_price'] ); ?>">
+							<p class="description"><?php esc_html_e( '0 turns membership off. Current members keep theirs until it ends.', 'wp-mangaverse' ); ?></p>
+						</div>
+						<div class="mv-field">
+							<label for="mv-member-days"><?php esc_html_e( 'Membership length in days', 'wp-mangaverse' ); ?></label>
+							<input type="number" id="mv-member-days" name="membership_days" min="1" max="3650" value="<?php echo esc_attr( (string) $values['membership_days'] ); ?>">
+						</div>
+						<div class="mv-field mv-field--wide">
+							<label for="mv-coins-page"><?php esc_html_e( 'Coins page', 'wp-mangaverse' ); ?></label>
+							<select id="mv-coins-page" name="coins_page">
+								<option value="0"><?php esc_html_e( 'None', 'wp-mangaverse' ); ?></option>
+								<option value="new"><?php esc_html_e( 'Create a new page for me', 'wp-mangaverse' ); ?></option>
+								<?php foreach ( get_pages() as $page ) : ?><option value="<?php echo esc_attr( (string) $page->ID ); ?>" <?php selected( (int) $values['coins_page'], $page->ID ); ?>><?php echo esc_html( $page->post_title ); ?></option><?php endforeach; ?>
+							</select>
+							<p class="description"><?php esc_html_e( 'Shows balance, membership, coin packs and history. On your own page, use the “Manga coins” block or [mangaverse_coins].', 'wp-mangaverse' ); ?></p>
+						</div>
+					</div>
+				</section>
+
+				<section class="mv-card">
 					<h2><?php esc_html_e( 'Page images', 'wp-mangaverse' ); ?></h2>
 					<p><?php esc_html_e( 'Used when a chapter is uploaded. Chapters already on your site don’t change.', 'wp-mangaverse' ); ?></p>
 					<fieldset class="mv-field">
@@ -396,6 +440,7 @@ final class SettingsPage {
 					<button type="submit" class="button" name="test" value="1"><?php esc_html_e( 'Save and test storage', 'wp-mangaverse' ); ?></button>
 				</div>
 			</form>
+			<form id="mv-packs" method="post" action="<?php echo esc_url( self::url() ); ?>"><?php wp_nonce_field( 'mangaverse_demo' ); ?></form>
 			<?php self::render_demo(); ?>
 		</div>
 		<?php

@@ -137,3 +137,15 @@ body.mangaverse-reader #mv-reader-chapters a[rel="next"] { border-color: transpa
   body.mangaverse-reader #mv-reader-paging button { width: 40px; opacity: .8; }
 }
 @media (prefers-reduced-motion: reduce) { .mv-reader-toolbar, .mv-reader-dock { transition: none; } }
+
+/* Locked chapters */
+#mv-reader-status:has(+ .mv-unlock) { padding: 22vh 1rem .5rem; color: var(--mv-fg); font-size: 22px; font-weight: 650; }
+.mv-unlock { max-width: 520px; margin: 0 auto; padding: 0 1.25rem 1rem; text-align: center; }
+.mv-unlock p { margin: 0 0 1rem; color: var(--mv-muted); }
+.mv-unlock a:not(.wp-element-button) { color: var(--mv-accent); }
+.mv-unlock__options { display: grid; justify-content: center; gap: .7rem; margin-bottom: 1rem; }
+.mv-unlock form { margin: 0; }
+body.mangaverse-reader .mv-unlock .wp-element-button { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 1.6rem; border: 0; border-radius: 12px; background: var(--mv-accent); color: var(--mv-on-accent); font-size: 15px; font-weight: 650; text-decoration: none; }
+body.mangaverse-reader .mv-unlock a.wp-element-button { width: auto; }
+body.mangaverse-reader .mv-unlock .mv-coin-secondary { background: var(--mv-soft); color: var(--mv-fg); }
+.mv-unlock .mv-coin-notice { padding: .7rem 1rem; border-radius: 10px; background: var(--mv-soft); color: var(--mv-fg); }

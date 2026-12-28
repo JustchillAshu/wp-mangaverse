@@ -306,7 +306,7 @@ final class ChapterManager {
 						<fieldset class="mv-field mv-field--wide">
 							<legend><?php esc_html_e( 'Access', 'wp-mangaverse' ); ?></legend>
 							<label class="mv-check"><input type="checkbox" name="is_locked" value="1" <?php checked( $values['is_locked'], 1 ); ?>> <?php esc_html_e( 'Lock this chapter', 'wp-mangaverse' ); ?></label>
-							<p class="description"><?php esc_html_e( 'Readers see it in the list but cannot open it. Unlocking with coins is not available yet.', 'wp-mangaverse' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Readers need to unlock it with coins or be members. A price of 0 means members only.', 'wp-mangaverse' ); ?></p>
 							<div class="mv-price"><label for="mv-price"><?php esc_html_e( 'Price in coins', 'wp-mangaverse' ); ?></label><input type="number" name="coin_price" id="mv-price" min="0" max="1000000" value="<?php echo esc_attr( (string) $values['coin_price'] ); ?>"></div>
 						</fieldset>
 						<?php endif; ?>

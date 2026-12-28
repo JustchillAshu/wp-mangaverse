@@ -77,6 +77,7 @@ final class Plugin {
 		add_filter( 'show_admin_bar', array( \WP_Mangaverse\Frontend\Reader::class, 'admin_bar' ), 99 );
 		add_action( 'wp_head', array( \WP_Mangaverse\Frontend\SocialMeta::class, 'render' ), 2 );
 		\WP_Mangaverse\Frontend\Catalog::register();
+		\WP_Mangaverse\Integrations\WooCommerce::register();
 		\WP_Mangaverse\Core\SeriesCleaner::register();
 		add_action( \WP_Mangaverse\Media\IngestionQueue::SWEEP_HOOK, array( \WP_Mangaverse\API\Endpoints\Views::class, 'prune' ) );
 		\WP_Mangaverse\Core\Sitemaps::register();
@@ -99,6 +100,8 @@ final class Plugin {
 		BulkUploader::register();
 		\WP_Mangaverse\Frontend\Library::register();
 		\WP_Mangaverse\Frontend\SeriesList::register();
+		\WP_Mangaverse\Frontend\CoinShop::register();
+		\WP_Mangaverse\Admin\UserCoins::register();
 		\WP_Mangaverse\Admin\SettingsPage::register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {

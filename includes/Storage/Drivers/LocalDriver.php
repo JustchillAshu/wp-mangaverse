@@ -49,7 +49,22 @@ final class LocalDriver implements StorageDriverInterface {
 			return false;
 		}
 
+		// Servers that list folders must not reveal the secret chapter folders.
+		$index = dirname( $dir ) . '/index.html';
+		if ( str_contains( $objectKey, '/' ) && ! is_file( $index ) ) {
+			@touch( $index ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch
+		}
+
 		return is_file( $target );
+	}
+
+	/** Renames a stored file. */
+	public function move( string $from, string $to ): bool {
+		$source = $this->absolute_path( $from );
+		if ( false === $source || ! is_file( $source ) || ! $this->store( $to, $source ) ) {
+			return false;
+		}
+		return $this->delete( $from );
 	}
 
 	public function url( string $objectKey ): string {
@@ -84,6 +99,9 @@ final class LocalDriver implements StorageDriverInterface {
 		$folder = dirname( \WP_Mangaverse\Storage\StorageManager::normalize_key( $objectKey ) );
 		while ( '.' !== $folder && '' !== $folder && '/' !== $folder ) {
 			$directory = $this->absolute_path( $folder );
+			if ( false !== $directory && is_dir( $directory ) && array( '.', '..', 'index.html' ) === scandir( $directory ) ) {
+				@unlink( $directory . '/index.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+			}
 			if ( false === $directory || ! @rmdir( $directory ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
 				break;
 			}

@@ -141,3 +141,20 @@
 /* Up to --mv-columns columns, fewer when a card would get narrower than 120px. */
 .mangaverse-list__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(120px, (100% - (var(--mv-columns, 6) - 1) * 1.25rem) / var(--mv-columns, 6)), 1fr)); gap: 1.75rem 1.25rem; }
 .mangaverse-card .mangaverse-card__rank { position: absolute; top: 0; left: 0; display: grid; place-items: center; min-width: 2.1rem; height: 2.1rem; padding: 0 .5rem; border-bottom-right-radius: 10px; background: rgb(0 0 0 / .78); color: #fff; font-size: 1rem; line-height: 1; }
+
+/* Coins page */
+.mangaverse-coins__balance { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+.mangaverse-coins__balance p { flex: 1 1 180px; margin: 0; padding: 1.1rem 1.3rem; border-radius: 14px; background: var(--mv-accent-soft); }
+.mangaverse-coins__balance :is(span, strong) { display: block; }
+.mangaverse-coins__balance strong { font-size: 1.6rem; line-height: 1.3; }
+.mangaverse-coins__plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.3rem; border: 1px solid var(--mv-line); border-radius: 14px; }
+.mangaverse-coins__plan :is(p, form) { margin: 0; }
+.mangaverse-library .mangaverse-coins__packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 1rem; }
+.mangaverse-coins__packs li { display: grid; justify-items: center; gap: .5rem; padding: 1.3rem 1rem; border: 1px solid var(--mv-line); border-radius: 14px; text-align: center; }
+.mangaverse-coins__packs strong { font-size: 1.25rem; }
+.mangaverse-coins__packs a { padding: .55rem 1.6rem; text-decoration: none; }
+.mangaverse-coins__history li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; }
+.mangaverse-coins__history li + li { border-top: 1px solid var(--mv-line); }
+.mangaverse-coins__history small { display: block; opacity: .7; }
+.mangaverse-coins__history b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mangaverse-coins .mv-coin-notice { margin: 0 0 1.5rem; padding: .85rem 1.1rem; border-radius: 10px; background: var(--mv-accent-soft); font-weight: 600; }

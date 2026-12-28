@@ -147,10 +147,21 @@ final class Chapters {
 		$row = $this->chapter( (int) $request['id'] );
 		if ( $row instanceof \WP_Error ) { return $row; }
 		if ( ! $row ) { return $this->missing(); }
-		// Monetization is a later phase: public manifests never vary by user.
+		// Public manifests never vary by user; see PaidChapters for unlocked ones.
 		if ( $row->is_locked ) {
 			return new \WP_Error( 'mangaverse_chapter_locked', __( 'This chapter is locked.', 'wp-mangaverse' ), array( 'status' => 403 ) );
 		}
+		return $this->manifest( $row );
+	}
+
+	/** A public chapter row, whether locked or not. */
+	public function find( int $id ): object {
+		return $this->chapter( $id ) ?? $this->missing();
+	}
+
+	/** Image list of a chapter. Callers must have checked access. */
+	public function manifest( object $row ): \WP_REST_Response|\WP_Error {
+		global $wpdb;
 		try {
 			$driver = StorageManager::instance()->driver( (string) $row->storage_driver );
 			if ( ! $driver->is_configured() ) { throw new \RuntimeException( 'Unconfigured driver' ); }

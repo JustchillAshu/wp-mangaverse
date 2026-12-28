@@ -2,6 +2,7 @@
 /** Authenticated, owner-scoped reading state. Cookie nonces/app passwords use WP core. */
 namespace WP_Mangaverse\API\Endpoints;
 use WP_Mangaverse\API\RestController;
+use WP_Mangaverse\Core\Access;
 use WP_Mangaverse\Database\Tables;
 defined( 'ABSPATH' ) || exit;
 
@@ -42,14 +43,14 @@ final class UserState {
 	private function target(int $chapter,int $page): object {
 		global $wpdb;
 		$c=Tables::name('chapters'); $p=Tables::name('pages');
-		$row=$wpdb->get_row($wpdb->prepare("SELECT c.* FROM {$c} c INNER JOIN {$p} pg ON pg.chapter_id=c.id AND pg.page_index=%d INNER JOIN {$wpdb->posts} s ON s.ID=c.series_id WHERE c.id=%d AND c.status='published' AND c.is_locked=0 AND s.post_type='manga_series' AND s.post_status='publish' AND s.post_password=''",$page,$chapter));
+		$row=$wpdb->get_row($wpdb->prepare("SELECT c.* FROM {$c} c INNER JOIN {$p} pg ON pg.chapter_id=c.id AND pg.page_index=%d INNER JOIN {$wpdb->posts} s ON s.ID=c.series_id WHERE c.id=%d AND c.status='published' AND ".Access::sql(get_current_user_id())." AND s.post_type='manga_series' AND s.post_status='publish' AND s.post_password=''",$page,$chapter));
 		if ($wpdb->last_error) return $this->failure();
 		return $row ?: new \WP_Error('mangaverse_state_target_unavailable',__('This chapter or page is unavailable.','wp-mangaverse'),array('status'=>404));
 	}
 	private function joins(string $table,bool $history): string {
 		global $wpdb;
 		$c=Tables::name('chapters'); $p=Tables::name('pages'); $index=$history?'last_page':'page_index';
-		return "FROM {$table} u INNER JOIN {$c} c ON c.id=u.chapter_id AND c.series_id=u.series_id INNER JOIN {$p} pg ON pg.chapter_id=c.id AND pg.page_index=u.{$index} INNER JOIN {$wpdb->posts} s ON s.ID=u.series_id WHERE u.user_id=%d AND c.status='published' AND c.is_locked=0 AND s.post_type='manga_series' AND s.post_status='publish' AND s.post_password=''";
+		return "FROM {$table} u INNER JOIN {$c} c ON c.id=u.chapter_id AND c.series_id=u.series_id INNER JOIN {$p} pg ON pg.chapter_id=c.id AND pg.page_index=u.{$index} INNER JOIN {$wpdb->posts} s ON s.ID=u.series_id WHERE u.user_id=%d AND c.status='published' AND ".Access::sql(get_current_user_id())." AND s.post_type='manga_series' AND s.post_status='publish' AND s.post_password=''";
 	}
 	private function output(object $row,bool $history): array {
 		$data=array('id'=>(int)$row->id,'series_id'=>(int)$row->series_id,'chapter_id'=>(int)$row->chapter_id,'page_index'=>(int)($history?$row->last_page:$row->page_index),'chapter_slug'=>$row->slug,'chapter_number'=>$row->chapter_number,'url'=>add_query_arg('mangaverse_chapter',$row->slug,get_permalink((int)$row->series_id)));

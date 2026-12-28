@@ -67,7 +67,9 @@
   }
   let nextChapter = document.getElementById('mv-reader-chapter-next');
   let previousChapter = document.getElementById('mv-reader-chapter-previous');
-  let navigationReady = false;
+  let navigationReady = false, swapped = false;
+  // The one locked chapter the server opened for this reader on this page.
+  const unlocked = root.dataset.private;
   let autoFrame = 0, autoLast = 0, continuing = false, suspended = false, endArmed = false;
   let mode = 'vertical', currentPage = 0, groups = [], groupIndex = 0;
   let state, currentChapter, pendingResume;
@@ -100,7 +102,9 @@
     if (!link || !navigationReady) return;
     const url = new URL(link.href,location.href), slug = url.searchParams.get('mangaverse_chapter');
     if (url.origin !== location.origin || !slug || slug.length>100) return;
-    navigationReady = false; stopScroll(); root.dataset.chapter=slug;
+    // The server decides what a locked chapter shows this reader.
+    if (link.dataset.locked === '1') { location.assign(link.href); return; }
+    swapped = true; navigationReady = false; stopScroll(); root.dataset.chapter=slug;
     history.pushState({mangaverse:true},'',url.href); window.scrollTo({top:0,behavior:'instant'}); load();
   }
   function savePreferences() {
@@ -175,8 +179,10 @@
       window.scrollBy({top:extra,behavior:'instant'});lastY=window.scrollY;render();
     }
   }
-  async function get(path, signal) {
-    const response = await fetch(apiURL(path), { signal, credentials: 'omit', headers: { Accept: 'application/json' } });
+  async function get(path, signal, personal = false) {
+    const response = await fetch(apiURL(path), personal
+      ? { signal, credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json', 'X-WP-Nonce': root.dataset.nonce } }
+      : { signal, credentials: 'omit', headers: { Accept: 'application/json' } });
     if (!response.ok) { const error = new Error('API failure'); error.status = response.status; throw error; }
     return response.json();
   }
@@ -351,8 +357,10 @@
         updateNavigation({previous:null,next:null});
         announcement.replaceChildren(document.createTextNode(text.navigationFailed+' '),button(text.retry,load));
       }
-      if (chapter.is_locked) { openPanel(false, false); status.textContent = text.locked; return; }
-      const manifest = await get('/chapters/' + chapter.id + '/pages', active.signal);
+      const paid = chapter.is_locked && unlocked === root.dataset.chapter;
+      if (chapter.is_locked && !paid && swapped) { location.reload(); return; }
+      if (chapter.is_locked && !paid) { openPanel(false, false); status.textContent = text.locked; return; }
+      const manifest = await get((paid ? '/me' : '') + '/chapters/' + chapter.id + '/pages', active.signal, paid);
       if (controller !== active || suspended) return;
       if (!Array.isArray(manifest.pages) || manifest.pages.length > 5000) throw new Error('Invalid manifest');
       if (!manifest.pages.length) { status.textContent = text.empty; return; }
@@ -372,7 +380,7 @@
         const option = document.createElement('option'); option.value = String(index); option.textContent = pageLabel(page.index); jump.append(option);
       });
       container.append(fragment); status.hidden = true; jump.hidden = jumpLabel.hidden = modes.hidden = false;
-      controls.hidden = settings.hidden = false; countView(chapter);
+      controls.hidden = settings.hidden = false; if (!paid) countView(chapter);
       configureMode();
       const entered = entry; entry = null;
       if (entered?.[2]) goPage(pages.findIndex(page => page.index === Number(entered[2])));
@@ -448,7 +456,7 @@
   window.addEventListener('popstate',()=>{
     const url=new URL(location.href);
     const slug=url.searchParams.get('mangaverse_chapter') || decodeURIComponent(url.pathname.replace(/\/$/,'').split('/').at(-1));
-    if (slug) { root.dataset.chapter=slug; window.scrollTo({top:0,behavior:'instant'}); load(); }
+    if (slug) { swapped = true; root.dataset.chapter=slug; window.scrollTo({top:0,behavior:'instant'}); load(); }
   });
   window.addEventListener('wheel', stopScroll, {passive:true});
   window.addEventListener('touchstart', stopScroll, {passive:true});

@@ -12,9 +12,13 @@ defined( 'ABSPATH' ) || exit;
 
 $context = \WP_Mangaverse\Frontend\Reader::context();
 $error = $context instanceof WP_Error;
-$locked = ! $error && $context['is_locked'];
+$paid   = ! $error && $context['is_locked'] && \WP_Mangaverse\Core\Access::can_read( (object) $context, get_current_user_id() );
+$locked = ! $error && $context['is_locked'] && ! $paid;
 if ( $error || $locked ) {
 	status_header( $error ? ( $context->get_error_data()['status'] ?? 404 ) : 403 );
+}
+if ( $error || $locked || $paid ) {
+	// Differs per reader: must never be cached.
 	nocache_headers();
 }
 $heading = \WP_Mangaverse\Frontend\ChapterSeo::heading( $context );
@@ -144,10 +148,12 @@ $links = array( 'previous' => __( 'Previous chapter', 'wp-mangaverse' ), 'next' 
 		data-chapter="<?php echo esc_attr( $error ? '' : $context['slug'] ); ?>"
 		data-rest="<?php echo esc_url( rest_url( 'wp-mangaverse/v1' ) ); ?>"
 		data-session="<?php echo esc_url( admin_url( 'admin-ajax.php?action=mangaverse_reader_session' ) ); ?>"
+		<?php if ( $paid ) : ?>data-private="<?php echo esc_attr( $context['slug'] ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"<?php endif; ?>
 		data-disabled="<?php echo ( $error || $locked ) ? '1' : '0'; ?>">
 		<p id="mv-reader-status" role="status" aria-live="polite"><?php
 			echo esc_html( $error ? __( 'This chapter is unavailable.', 'wp-mangaverse' ) : ( $locked ? __( 'This chapter is locked.', 'wp-mangaverse' ) : __( 'Loading chapter…', 'wp-mangaverse' ) ) );
 		?></p>
+		<?php if ( $locked ) { \WP_Mangaverse\Frontend\CoinShop::render_unlock( $context ); } ?>
 		<div id="mv-reader-pages" aria-label="<?php esc_attr_e( 'Chapter pages', 'wp-mangaverse' ); ?>"></div>
 		<nav id="mv-reader-chapters" aria-label="<?php esc_attr_e( 'Chapter navigation', 'wp-mangaverse' ); ?>">
 			<?php if ( $navigation ) : ?>
@@ -171,7 +177,7 @@ $links = array( 'previous' => __( 'Previous chapter', 'wp-mangaverse' ), 'next' 
 	<div class="mv-reader-dock">
 		<nav class="mv-reader-chapter-quick" aria-label="<?php esc_attr_e( 'Chapter shortcuts', 'wp-mangaverse' ); ?>">
 			<?php foreach ( $navigation ? $links : array() as $key => $label ) : ?>
-				<?php if ( $navigation[ $key ] ) : ?><a id="mv-reader-toolbar-chapter-<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( $navigation[ $key ]['url'] ); ?>"><?php echo esc_html( $label ); ?></a><?php endif; ?>
+				<?php if ( $navigation[ $key ] ) : ?><a id="mv-reader-toolbar-chapter-<?php echo esc_attr( $key ); ?>" data-locked="<?php echo $navigation[ $key ]['is_locked'] ? '1' : '0'; ?>" href="<?php echo esc_url( $navigation[ $key ]['url'] ); ?>"><?php echo esc_html( $label ); ?></a><?php endif; ?>
 			<?php endforeach; ?>
 		</nav>
 		<div class="mv-reader-jump">

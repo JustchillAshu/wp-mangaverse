@@ -115,6 +115,9 @@ final class ChapterEditor {
 		if ( false === $wpdb->update( $table, $data, array( 'id' => $id ) ) ) {
 			return self::error( __( 'The chapter could not be saved. Please try again.', 'wp-mangaverse' ) );
 		}
+		if ( ! empty( $data['is_locked'] ) && ! $chapter->is_locked ) {
+			Access::hide_files( $chapter );
+		}
 		if ( 'scheduled' === $status || 'scheduled' === $chapter->status ) {
 			IngestionQueue::instance()->schedule_next_release();
 		}

@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Migrations {
 
-	public const DB_VERSION = '1.4.0';
+	public const DB_VERSION = '1.5.0';
 
 	public const OPTION_DB_VERSION = 'wp_mangaverse_db_version';
 
@@ -40,7 +40,12 @@ final class Migrations {
 			dbDelta( $sql );
 		}
 
+		$previous = (string) get_option( self::OPTION_DB_VERSION );
 		update_option( self::OPTION_DB_VERSION, self::DB_VERSION );
+
+		if ( '' !== $previous && version_compare( $previous, '1.5.0', '<' ) ) {
+			\WP_Mangaverse\Core\Access::hide_locked_chapters();
+		}
 	}
 
 	/**

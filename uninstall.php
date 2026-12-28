@@ -121,6 +121,8 @@ foreach ( array( 'manga_genre', 'manga_tag', 'manga_author', 'manga_artist', 'ma
 	}
 }
 
+delete_metadata( 'user', 0, 'mangaverse_member_until', '', true );
+
 // Role and permissions.
 remove_role( \WP_Mangaverse\Core\Capabilities::SCANLATOR_ROLE );
 foreach ( array_keys( wp_roles()->roles ) as $role_name ) {

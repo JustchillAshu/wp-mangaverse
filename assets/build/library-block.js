@@ -11,4 +11,13 @@
       el('p', null, __('Each reader sees their own “Continue reading” list and bookmarks here.', 'wp-mangaverse'))),
     save: () => null
   });
+  blocks.registerBlockType('mangaverse/coins', {
+    apiVersion: 3, title: __('Manga coins', 'wp-mangaverse'), category: 'widgets', icon: 'money-alt',
+    description: __('Balance, membership, coin packs and history.', 'wp-mangaverse'),
+    supports: {html: false, multiple: false},
+    edit: () => el('div', editor.useBlockProps({style: {padding: '2rem', border: '1px dashed currentColor', borderRadius: '8px', textAlign: 'center'}}),
+      el('strong', null, __('Manga coins', 'wp-mangaverse')),
+      el('p', null, __('Each reader sees their own coins, membership and history here.', 'wp-mangaverse'))),
+    save: () => null
+  });
 })(window.wp.blocks, window.wp.element, window.wp.blockEditor, window.wp.i18n);

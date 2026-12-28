@@ -15,10 +15,7 @@ $wp_rest_server = new class {
 	public function register_route( $namespace, $route, $args, $override ) { $this->routes[ $route ] = $args[0]; }
 };
 require __DIR__ . '/../includes/API/RestController.php';
-require __DIR__ . '/../includes/API/Endpoints/Chapters.php';
-require __DIR__ . '/../includes/API/Endpoints/UserState.php';
-require __DIR__ . '/../includes/API/Endpoints/Library.php';
-require __DIR__ . '/../includes/API/Endpoints/Views.php';
+foreach ( glob( __DIR__ . '/../includes/API/Endpoints/*.php' ) as $endpoint ) { require_once $endpoint; }
 WP_Mangaverse\API\RestController::register();
 $list = $wp_rest_server->routes['/wp-mangaverse/v1/series/(?P<series_id>\d+)/chapters']['args'];
 $cases = array(

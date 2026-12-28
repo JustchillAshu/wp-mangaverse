@@ -94,7 +94,7 @@ try {
       check(true,engine+': navigation retry restores links');
       await page.click('#mv-reader-toolbar-chapter-next'); await ready(2);
       await page.click('#mv-reader-toolbar-chapter-next');
-      await page.waitForFunction(()=>document.getElementById('mv-reader-status').textContent==='This chapter is locked.');
+      await page.waitForFunction(()=>document.getElementById('mv-reader-status')?.textContent==='This chapter is locked.');
       check(await page.locator('#mv-reader-pages img').count()===0,engine+': manual locked transition exposes no images');
       check(errors.length===0,engine+': no JavaScript errors: '+errors.join('; '));
       await page.close();

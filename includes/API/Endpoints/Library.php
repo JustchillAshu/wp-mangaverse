@@ -30,8 +30,8 @@ final class Library {
 			"SELECT c.id, c.series_id, c.chapter_number, c.title, c.slug, c.page_count, n.chapter_number AS next_number, n.slug AS next_slug
 			FROM {$table} c
 			INNER JOIN {$wpdb->posts} p ON p.ID = c.series_id
-			LEFT JOIN {$table} n ON n.id = (SELECT x.id FROM {$table} x WHERE x.series_id = c.series_id AND x.chapter_number > c.chapter_number AND x.status = 'published' AND x.is_locked = 0 AND x.page_count > 0 ORDER BY x.chapter_number ASC LIMIT 1)
-			WHERE c.id IN ({$in}) AND c.status = 'published' AND c.is_locked = 0 AND p.post_type = %s AND p.post_status = 'publish' AND p.post_password = ''",
+			LEFT JOIN {$table} n ON n.id = (SELECT x.id FROM {$table} x WHERE x.series_id = c.series_id AND x.chapter_number > c.chapter_number AND x.status = 'published' AND x.page_count > 0 ORDER BY x.chapter_number ASC LIMIT 1)
+			WHERE c.id IN ({$in}) AND c.status = 'published' AND p.post_type = %s AND p.post_status = 'publish' AND p.post_password = ''",
 			array_merge( $ids, array( PostTypes::POST_TYPE ) )
 		) );
 		// phpcs:enable
