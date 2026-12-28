@@ -225,6 +225,11 @@ final class ImageOptimizer {
 		return array( $target, $engine ?: 'copy' );
 	}
 
+	/** Whether this server can write the codec. */
+	public function supports( string $codec ): bool {
+		return null !== $this->engine_for( $codec );
+	}
+
 	private function engine_supports( string $engine, string $codec ): bool {
 		if ( 'imagick' === $engine ) {
 			return $this->imagick_supports( $codec );

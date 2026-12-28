@@ -24,11 +24,11 @@ final class S3Driver implements StorageDriverInterface {
 
 	private string $label;
 
-	/** @var array{endpoint:string,region:string,bucket:string,key:string,secret:string,force_path_style:bool} */
+	/** @var array{endpoint:string,region:string,bucket:string,key:string,secret:string,force_path_style:bool,public_url:string} */
 	private array $config;
 
 	/**
-	 * @param array{endpoint?:string,region?:string,bucket:string,key:string,secret:string,force_path_style?:bool} $config
+	 * @param array{endpoint?:string,region?:string,bucket:string,key:string,secret:string,force_path_style?:bool,public_url?:string} $config
 	 */
 	public function __construct( string $id, string $label, array $config ) {
 		$this->id     = $id;
@@ -38,6 +38,7 @@ final class S3Driver implements StorageDriverInterface {
 				'endpoint'         => '',
 				'region'           => 'auto',
 				'force_path_style' => true,
+				'public_url'       => '',
 			),
 			$config
 		);
@@ -74,6 +75,10 @@ final class S3Driver implements StorageDriverInterface {
 	}
 
 	public function url( string $objectKey ): string {
+		if ( '' !== $this->config['public_url'] ) {
+			return rtrim( $this->config['public_url'], '/' ) . '/' . ltrim( $objectKey, '/' );
+		}
+
 		return $this->endpoint_url( '/' . ltrim( $objectKey, '/' ) );
 	}
 
@@ -253,7 +258,8 @@ final class S3Driver implements StorageDriverInterface {
 			$parts  = wp_parse_url( $endpoint );
 			$host   = $parts['host'] ?? '';
 			$scheme = $parts['scheme'] ?? 'https';
-			return $scheme . '://' . $this->config['bucket'] . '.' . $host . $path_and_key;
+			$port   = isset( $parts['port'] ) ? ':' . $parts['port'] : '';
+			return $scheme . '://' . $this->config['bucket'] . '.' . $host . $port . $path_and_key;
 		}
 
 		return $endpoint . '/' . $this->config['bucket'] . $path_and_key;
@@ -261,7 +267,7 @@ final class S3Driver implements StorageDriverInterface {
 
 	private function host(): string {
 		$parts = wp_parse_url( $this->endpoint_url( '/' ) );
-		return $parts['host'] ?? '';
+		return ( $parts['host'] ?? '' ) . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
 	}
 
 	/**
@@ -272,7 +278,10 @@ final class S3Driver implements StorageDriverInterface {
 		foreach ( explode( '/', StorageManager::normalize_key( $objectKey ) ) as $segment ) {
 			$segments[] = rawurlencode( $segment );
 		}
-		return '/' . $this->config['bucket'] . '/' . implode( '/', $segments );
+		$path = '/' . implode( '/', $segments );
+
+		// The signed path must match the requested one: the bucket is in the host otherwise.
+		return $this->config['force_path_style'] ? '/' . $this->config['bucket'] . $path : $path;
 	}
 
 	/**

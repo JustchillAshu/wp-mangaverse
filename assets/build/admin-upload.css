@@ -83,3 +83,18 @@
 .mv-chapters .mv-badge { display: inline-block; white-space: nowrap; }
 .mv-chapters .column-pages { width: 80px; }
 .mv-chapters .column-status { width: 190px; }
+
+/* Settings */
+.mv-settings { max-width: 860px; }
+.mv-settings .mv-card + .mv-card { margin-top: 16px; }
+.mv-settings .mv-card > p { margin: -6px 0 16px; color: var(--mv-muted); }
+.mv-settings .mv-fields { margin-top: 20px; }
+.mv-settings .mv-choices { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.mv-settings label:has(:disabled) { opacity: .55; cursor: default; }
+.mv-field :is(input[type="url"], input[type="password"]) { width: 100%; min-height: 40px; margin: 0; }
+.mv-field input[type="number"] { width: 120px; min-height: 40px; margin: 0; }
+.mv-settings:not(:has([name="storage_driver"][value="s3"]:checked)) [data-driver="s3"],
+.mv-settings:not(:has([name="storage_driver"][value="r2"]:checked)) [data-driver="r2"],
+.mv-settings:not(:has([name="storage_driver"][value="bunny"]:checked)) [data-driver="bunny"],
+.mv-settings:has([name="storage_driver"][value="local"]:checked) [data-remote] { display: none; }
+.mv-note { margin: 16px 0 0; padding: 10px 14px; border-left: 4px solid #dba617; background: #fcf9e8; }

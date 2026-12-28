@@ -41,6 +41,7 @@ final class StorageManager {
 				'key'               => (string) $settings->get( 's3_key' ),
 				'secret'            => (string) $settings->get( 's3_secret' ),
 				'force_path_style'  => (bool) $settings->get( 's3_force_path_style', true ),
+				'public_url'        => (string) $settings->get( 's3_public_url', '' ),
 			)
 		);
 
@@ -52,10 +53,11 @@ final class StorageManager {
 			array(
 				'endpoint'          => $r2_account ? sprintf( 'https://%s.r2.cloudflarestorage.com', $r2_account ) : '',
 				'region'            => 'auto',
-				'bucket'            => (string) $settings->get( 's3_bucket' ),
-				'key'               => (string) $settings->get( 's3_key' ),
-				'secret'            => (string) $settings->get( 's3_secret' ),
+				'bucket'            => (string) ( $settings->get( 'r2_bucket' ) ?: $settings->get( 's3_bucket' ) ),
+				'key'               => (string) ( $settings->get( 'r2_key' ) ?: $settings->get( 's3_key' ) ),
+				'secret'            => (string) ( $settings->get( 'r2_secret' ) ?: $settings->get( 's3_secret' ) ),
 				'force_path_style'  => true,
+				'public_url'        => (string) $settings->get( 'r2_public_url', '' ),
 			)
 		);
 
@@ -72,6 +74,11 @@ final class StorageManager {
 		}
 
 		return self::$instance;
+	}
+
+	/** Rebuilds the drivers after settings change within a request. */
+	public static function reset(): void {
+		self::$instance = null;
 	}
 
 	/**

@@ -48,8 +48,13 @@ final class Settings {
 			's3_key'               => '',
 			's3_secret'            => '',
 			's3_force_path_style'  => true,
-			// Cloudflare R2 shortcuts (endpoint derived from account id).
+			's3_public_url'        => '',   // Where readers load images; empty uses the endpoint.
+			// Cloudflare R2 (endpoint derived from account id). Empty bucket/keys fall back to s3_*.
 			'r2_account_id'        => '',
+			'r2_bucket'            => '',
+			'r2_key'               => '',
+			'r2_secret'            => '',
+			'r2_public_url'        => '',   // Required for reading: the R2 endpoint itself is private.
 			// BunnyCDN Storage.
 			'bunny_storage_zone'   => '',
 			'bunny_api_key'        => '',
