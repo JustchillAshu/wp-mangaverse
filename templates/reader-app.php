@@ -36,6 +36,8 @@ $links = array( 'previous' => __( 'Previous chapter', 'wp-mangaverse' ), 'next' 
 		<title><?php echo esc_html( wp_get_document_title() ); ?></title>
 	<?php endif; ?>
 	<?php wp_head(); ?>
+	<?php // Last, to override themes that animate page changes: jumping to a saved page during that animation crashes WebKit. ?>
+	<style>@view-transition { navigation: none; }</style>
 </head>
 <body class="mangaverse-reader">
 	<?php wp_body_open(); ?>

@@ -16,6 +16,7 @@ $cleanup = static function ( int $id ) use ( $wpdb, $chapters, $pages, $driver )
 	if($users){require_once ABSPATH.'wp-admin/includes/user.php';foreach($users as $user_id){wp_delete_user((int)$user_id);}}
 	$driver->delete( 'mv-reader-fixture-' . $id . '.png' );
 	$driver->delete( 'mv-reader-fixture-' . $id . '-next.png' );
+	foreach(get_posts(array('post_type'=>'page','post_status'=>'any','posts_per_page'=>-1,'fields'=>'ids','meta_key'=>'_mv_reader_fixture_page','meta_value'=>(string)$id)) as $page_id){wp_delete_post($page_id,true);}
 	wp_delete_post( $id, true );
 };
 if ( 'cleanup' === ( $args[0] ?? '' ) ) { $cleanup( (int) ( $args[1] ?? 0 ) ); WP_CLI::success( 'Reader fixtures removed.' ); return; }
@@ -52,6 +53,8 @@ try {
 	}
 	if('create-sync'===($args[0]??'')){
 		$out['accounts']=array();
+		$page_id=wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_title'=>'Mangaverse library fixture '.$id,'post_content'=>'<!-- wp:mangaverse/library /-->','meta_input'=>array('_mv_reader_fixture_page'=>$id)));
+		$out['libraryUrl']=get_permalink($page_id);$out['seriesUrl']=get_permalink($id);
 		foreach(array('a','b','denied') as $name){
 			$user_id=wp_insert_user(array('user_login'=>'mv-reader-'.$id.'-'.$name,'user_pass'=>wp_generate_password(32,true,true),'role'=>'subscriber','meta_input'=>array('_mv_reader_fixture_user'=>$id)));
 			if(is_wp_error($user_id))throw new RuntimeException('User fixture failed.');

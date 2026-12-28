@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 use WP_Mangaverse\Core\Taxonomies;
 use WP_Mangaverse\Frontend\ChapterList;
+use WP_Mangaverse\Frontend\Library;
 
 get_header();
 ?>
@@ -57,8 +58,10 @@ get_header();
 						<?php endforeach; ?>
 					</dl>
 					<?php if ( $first ) : ?>
+						<?php Library::enqueue(); ?>
 						<p class="mangaverse-actions">
-							<a class="wp-element-button mangaverse-button" href="<?php echo esc_url( $first['url'] ); ?>"><?php esc_html_e( 'Start reading', 'wp-mangaverse' ); ?></a>
+							<a class="wp-element-button mangaverse-button" data-mv-continue="<?php echo esc_attr( (string) get_the_ID() ); ?>" href="<?php echo esc_url( $first['url'] ); ?>" hidden><?php esc_html_e( 'Continue', 'wp-mangaverse' ); ?></a>
+							<a class="wp-element-button mangaverse-button" data-mv-start href="<?php echo esc_url( $first['url'] ); ?>"><?php esc_html_e( 'Start reading', 'wp-mangaverse' ); ?></a>
 							<?php if ( $latest && $latest['id'] !== $first['id'] ) : ?>
 								<a class="wp-element-button mangaverse-button mangaverse-button--secondary" href="<?php echo esc_url( $latest['url'] ); ?>"><?php esc_html_e( 'Latest chapter', 'wp-mangaverse' ); ?></a>
 							<?php endif; ?>

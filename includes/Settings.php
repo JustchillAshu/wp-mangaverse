@@ -42,6 +42,8 @@ final class Settings {
 			'catalog_per_page'     => 24,
 			'catalog_columns'      => 6,
 			'catalog_columns_phone' => 2,
+			// Page holding the reader library.
+			'library_page'         => 0,
 			// Storage (spec §5).
 			'storage_driver'       => 'local',
 			'local_subdir'         => 'manga',

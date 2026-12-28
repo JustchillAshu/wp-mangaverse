@@ -12,6 +12,7 @@ namespace WP_Mangaverse\Admin;
 use WP_Mangaverse\Core\Capabilities;
 use WP_Mangaverse\Core\PostTypes;
 use WP_Mangaverse\Database\Tables;
+use WP_Mangaverse\Frontend\Library;
 use WP_Mangaverse\Integrations\DemoImporter;
 use WP_Mangaverse\Media\ImageOptimizer;
 use WP_Mangaverse\Settings;
@@ -98,6 +99,7 @@ final class SettingsPage {
 			'catalog_per_page'    => $range( 'catalog_per_page', 1, 100 ),
 			'catalog_columns'     => $range( 'catalog_columns', 2, 8 ),
 			'catalog_columns_phone' => $range( 'catalog_columns_phone', 1, 3 ),
+			'library_page'        => absint( $input['library_page'] ?? $current['library_page'] ),
 			'image_format'        => in_array( $text( 'image_format' ), array( 'webp', 'avif', 'original' ), true ) ? $text( 'image_format' ) : $current['image_format'],
 			'image_quality'       => $range( 'image_quality', 40, 100 ),
 			'image_max_dimension' => $range( 'image_max_dimension', 800, 8000 ),
@@ -170,6 +172,9 @@ final class SettingsPage {
 		if ( self::$errors ) {
 			self::$submitted = $values;
 			return;
+		}
+		if ( 'new' === ( $_POST['library_page'] ?? '' ) ) {
+			$values['library_page'] = Library::create_page();
 		}
 		Settings::instance()->update( $values );
 		update_option( self::UNINSTALL_OPTION, empty( $_POST['delete_data'] ) ? 0 : 1, false );
@@ -293,6 +298,20 @@ final class SettingsPage {
 							<label for="mv-columns-phone"><?php esc_html_e( 'Columns on phones', 'wp-mangaverse' ); ?></label>
 							<select id="mv-columns-phone" name="catalog_columns_phone"><?php foreach ( range( 1, 3 ) as $number ) : ?><option value="<?php echo esc_attr( (string) $number ); ?>" <?php selected( (int) $values['catalog_columns_phone'], $number ); ?>><?php echo esc_html( (string) $number ); ?></option><?php endforeach; ?></select>
 						</div>
+					</div>
+				</section>
+
+				<section class="mv-card">
+					<h2><?php esc_html_e( 'Reader library', 'wp-mangaverse' ); ?></h2>
+					<p><?php esc_html_e( 'A page where readers continue where they left off and find their bookmarks. The catalog links to it.', 'wp-mangaverse' ); ?></p>
+					<div class="mv-field">
+						<label for="mv-library"><?php esc_html_e( 'Library page', 'wp-mangaverse' ); ?></label>
+						<select id="mv-library" name="library_page">
+							<option value="0"><?php esc_html_e( 'None', 'wp-mangaverse' ); ?></option>
+							<option value="new"><?php esc_html_e( 'Create a new page for me', 'wp-mangaverse' ); ?></option>
+							<?php foreach ( get_pages() as $page ) : ?><option value="<?php echo esc_attr( (string) $page->ID ); ?>" <?php selected( (int) $values['library_page'], $page->ID ); ?>><?php echo esc_html( $page->post_title ); ?></option><?php endforeach; ?>
+						</select>
+						<p class="description"><?php esc_html_e( 'If you choose your own page, add the “Manga library” block or [mangaverse_library] to it.', 'wp-mangaverse' ); ?><?php if ( $library = Library::url() ) : ?> <a href="<?php echo esc_url( $library ); ?>"><?php esc_html_e( 'View library', 'wp-mangaverse' ); ?></a><?php endif; ?></p>
 					</div>
 				</section>
 

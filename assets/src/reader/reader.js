@@ -71,6 +71,9 @@
   let autoFrame = 0, autoLast = 0, continuing = false, suspended = false, endArmed = false;
   let mode = 'vertical', currentPage = 0, groups = [], groupIndex = 0;
   let state, currentChapter, pendingResume;
+  // Library links: #mv-resume continues at the saved position, #mv-page-N opens a bookmark.
+  let entry = /^#mv-(resume|page-(\d+))$/.exec(location.hash);
+  if (entry) history.replaceState(history.state,'',location.pathname+location.search);
   let controller, observer, resizeObserver, model, slots = [], pages = [], mounted = new Map(), frame = 0;
   const pageLabel = index => text.page.replace('%s', index);
   function updateNavigation(data) {
@@ -355,7 +358,9 @@
       container.append(fragment); status.hidden = true; jump.hidden = jumpLabel.hidden = modes.hidden = false;
       controls.hidden = settings.hidden = false;
       configureMode();
-      state.enter(chapter).then(()=>{if(controller!==active)return;if(pendingResume?.chapter_id===chapter.id){const saved=pendingResume;pendingResume=null;resumePosition(saved);}}).catch(()=>state.message(text.syncPending,true));
+      const entered = entry; entry = null;
+      if (entered?.[2]) goPage(pages.findIndex(page => page.index === Number(entered[2])));
+      state.enter(chapter).then(()=>{if(controller!==active)return;if(entered&&!entered[2]&&state.saved){resumePosition(state.saved);return;}if(pendingResume?.chapter_id===chapter.id){const saved=pendingResume;pendingResume=null;resumePosition(saved);}}).catch(()=>state.message(text.syncPending,true));
     } catch (error) {
       if (controller !== active || suspended) return;
       clear(); openPanel(false, false); status.textContent = error.status === 403 ? text.locked : error.status === 404 ? text.missing : text.failed;

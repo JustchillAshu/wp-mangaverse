@@ -14,6 +14,7 @@ use WP_Mangaverse\Core\PostTypes;
 use WP_Mangaverse\Core\RewriteRules;
 use WP_Mangaverse\Core\Taxonomies;
 use WP_Mangaverse\Frontend\Catalog;
+use WP_Mangaverse\Frontend\Library;
 
 get_header();
 ?>
@@ -24,6 +25,7 @@ get_header();
 		<h1><?php echo esc_html( is_tax() ? single_term_title( '', false ) : post_type_archive_title( '', false ) ); ?></h1>
 		<?php if ( have_posts() ) : ?><p><?php echo esc_html( Catalog::summary() ); ?></p><?php endif; ?>
 		<?php if ( is_tax() && term_description() ) : ?><div class="mangaverse-archive__description"><?php echo wp_kses_post( term_description() ); ?></div><?php endif; ?>
+		<?php if ( $library = Library::url() ) : ?><a class="mangaverse-archive__library" href="<?php echo esc_url( $library ); ?>"><?php echo esc_html( get_the_title( (int) url_to_postid( $library ) ) ?: __( 'My library', 'wp-mangaverse' ) ); ?></a><?php endif; ?>
 	</header>
 
 	<?php Catalog::render_filters(); ?>

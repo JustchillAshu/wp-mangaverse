@@ -95,6 +95,7 @@ final class Plugin {
 		\WP_Mangaverse\Media\IngestionQueue::instance()->register();
 		\WP_Mangaverse\Admin\ChapterManager::register();
 		BulkUploader::register();
+		\WP_Mangaverse\Frontend\Library::register();
 		\WP_Mangaverse\Admin\SettingsPage::register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
