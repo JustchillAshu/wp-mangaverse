@@ -12,7 +12,7 @@ missing and several integrations have not been tried against live services.
 |---|---|
 | 1. Foundation | Done |
 | 2. Upload, images and storage | Done; remote storage untested with live accounts |
-| 3. Reader, API, sync and SEO | Done; Yoast SEO and Rank Math untested while active |
+| 3. Reader, API, sync and SEO | Done; checked with Yoast SEO and Rank Math active |
 | 4. Community and monetization | Library, takedown state and view counts done; payments and image protection not started |
 | 5. Performance and release | Tests exist; CI, benchmarks and packaging not started |
 
@@ -65,6 +65,21 @@ Last run 2026-12-28; all pass.
 Browser suites run in Chromium and WebKit. Run at most two at once: more can overload
 a local server and cause timeouts that are not plugin faults.
 
+### Manual compatibility checks, 2026-12-28
+
+Run on a separate throwaway WordPress 7.2 install, not covered by the automated suites.
+
+| Area | Result |
+|---|---|
+| BuddyX, Twenty Twenty-Five, Twenty Twenty-Four, Twenty Twenty-Three, Ipsum | Pass at desktop and phone width |
+| Yoast SEO 29.1, Rank Math 1.0.285 | Titles, descriptions, canonical, robots, sharing tags and chapter sitemaps correct |
+| Plain permalinks | Pass |
+| Emulated iPhone 14 (WebKit) and Pixel 7 (Chromium) | Reading, tapping, settings, page turns and Continue pass |
+| Uninstall, keeping or deleting data | Pass, including reinstalling afterwards |
+
+Not tried: real phones, live S3, R2 or Bunny accounts, and other classic themes such as
+Astra, Kadence or GeneratePress.
+
 ## Known limits
 
 - Locked chapters cannot be opened by anyone, because there is no way to pay yet.
@@ -73,11 +88,12 @@ a local server and cause timeouts that are not plugin faults.
 - Guest progress is not moved to an account at login. This is deliberate, for shared devices.
 - Readers cannot remove a series from Continue reading.
 - View counts can be inflated by a determined visitor; do not base payments on them.
+- A full uninstall leaves cover images in the Media Library and files on remote storage.
 - Action Scheduler is not in the repository. Without `composer install`, WP-Cron is used.
 
 ## Next
 
-1. Try S3, R2, Bunny, Yoast SEO, Rank Math, other themes and real phones.
+1. Try live S3, R2 and Bunny accounts, real phones, and more classic themes.
 2. Decide how coins are paid for, then build unlocks and early access.
 3. Page replacement and storage migration tools.
 4. CI, performance benchmarks and a release package.

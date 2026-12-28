@@ -228,7 +228,8 @@ The `tests/*-browser.mjs` suites need [Playwright](https://playwright.dev/) with
 - [x] Chapter SEO, sitemaps and social tags
 - [x] Chapter manager and settings page
 - [x] Catalog filters, homepage sections and view counts
-- [ ] Live testing with S3, R2, Bunny, Yoast SEO and Rank Math, and on real phones
+- [x] Checked with WordPress's default block themes, Yoast SEO and Rank Math
+- [ ] Live testing with S3, R2 and Bunny, and on real phones
 - [ ] Coin unlocks and early access for paid chapters
 - [ ] Replacing or reordering pages in an uploaded chapter
 - [ ] Moving existing chapters between storage services
