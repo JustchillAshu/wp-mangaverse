@@ -92,6 +92,7 @@ final class Plugin {
 		\WP_Mangaverse\Core\Taxonomies::register();
 		\WP_Mangaverse\Core\RewriteRules::register();
 		\WP_Mangaverse\Media\IngestionQueue::instance()->register();
+		\WP_Mangaverse\Admin\ChapterManager::register();
 		BulkUploader::register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {

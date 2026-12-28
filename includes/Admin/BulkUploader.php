@@ -8,6 +8,7 @@
 namespace WP_Mangaverse\Admin;
 
 use WP_Mangaverse\Core\Capabilities;
+use WP_Mangaverse\Core\ChapterEditor;
 use WP_Mangaverse\Media\ArchiveExtractor;
 use WP_Mangaverse\Media\IngestionQueue;
 use WP_Mangaverse\Settings;
@@ -75,6 +76,7 @@ final class BulkUploader {
 				'retry'      => __( 'Retry', 'wp-mangaverse' ),
 				'cancel'     => __( 'Cancel', 'wp-mangaverse' ),
 				'view'       => __( 'View series', 'wp-mangaverse' ),
+				'edit'       => __( 'Edit', 'wp-mangaverse' ),
 				'none'       => __( 'Nothing uploaded yet. Your chapters will show up here.', 'wp-mangaverse' ),
 				'listFailed' => __( 'Recent uploads could not be loaded.', 'wp-mangaverse' ),
 				'status'     => array(
@@ -163,12 +165,16 @@ final class BulkUploader {
 							<legend><?php esc_html_e( 'After processing', 'wp-mangaverse' ); ?></legend>
 							<div class="mv-choices">
 								<?php
-								foreach ( array(
+								$choices = array(
 									'published' => array( __( 'Published', 'wp-mangaverse' ), __( 'Readers see it right away', 'wp-mangaverse' ) ),
 									'scheduled' => array( __( 'Scheduled', 'wp-mangaverse' ), __( 'Goes live on a date', 'wp-mangaverse' ) ),
 									'draft'     => array( __( 'Draft', 'wp-mangaverse' ), __( 'Saved, hidden from readers', 'wp-mangaverse' ) ),
 									'private'   => array( __( 'Private', 'wp-mangaverse' ), __( 'Kept off the site', 'wp-mangaverse' ) ),
-								) as $value => [ $label, $help ] ) :
+								);
+								if ( ! current_user_can( Capabilities::TAKEDOWN ) ) {
+									unset( $choices['private'] );
+								}
+								foreach ( $choices as $value => [ $label, $help ] ) :
 									?>
 									<label><input type="radio" name="status" value="<?php echo esc_attr( $value ); ?>" <?php checked( 'published', $value ); ?> /> <?php echo esc_html( $label ); ?><small><?php echo esc_html( $help ); ?></small></label>
 								<?php endforeach; ?>
@@ -254,6 +260,8 @@ final class BulkUploader {
 			? sprintf( __( '%1$s, chapter %2$s', 'wp-mangaverse' ), html_entity_decode( get_the_title( $series ), ENT_QUOTES, 'UTF-8' ), $number )
 			/* translators: %d: job ID. */
 			: sprintf( __( 'Upload #%d', 'wp-mangaverse' ), $job->id );
+		$result    = json_decode( (string) $job->result, true );
+		$chapter   = 'done' === $job->status ? ChapterEditor::get( (int) ( $result['chapter_id'] ?? 0 ) ) : null;
 		$time      = strtotime( ( $job->finished_at ?: $job->started_at ) . ' UTC' );
 		return array(
 			'id'       => (int) $job->id,
@@ -263,6 +271,7 @@ final class BulkUploader {
 			'message'  => (string) $job->message,
 			/* translators: %s: time difference. */
 			'when'     => ( $job->finished_at || $job->started_at ) && $time ? sprintf( __( '%s ago', 'wp-mangaverse' ), human_time_diff( $time ) ) : '',
+			'edit'     => $chapter && ChapterEditor::can_edit( $chapter ) ? ChapterManager::url( array( 'action' => 'edit', 'chapter' => (int) $chapter->id ) ) : '',
 			'url'      => $series && 'publish' === $series->post_status ? get_permalink( $series ) : '',
 		);
 	}
@@ -296,6 +305,11 @@ final class BulkUploader {
 
 		if ( ! in_array( $status, array( 'draft', 'scheduled', 'published', 'private' ), true ) ) {
 			wp_die( esc_html__( 'Invalid status.', 'wp-mangaverse' ) );
+		}
+
+		// Private is the takedown state, which only editors can lift again.
+		if ( 'private' === $status && ! current_user_can( Capabilities::TAKEDOWN ) ) {
+			wp_die( esc_html__( 'Only editors can make a chapter private.', 'wp-mangaverse' ), '', array( 'response' => 403 ) );
 		}
 
 		if ( 'scheduled' === $status && '' === $release_date ) {

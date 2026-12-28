@@ -73,7 +73,9 @@
       button.setAttribute('aria-label', text[kind] + ': ' + job.label);
       button.addEventListener('click', async () => { button.disabled = true; try { await post('mangaverse_queue_action', {job_action: kind, job_id: job.id}); } finally { load(); } });
       actions.append(button);
-    } else if (job.status === 'done' && job.url) { const link = make('a', '', text.view); link.href = job.url; actions.append(link); }
+    } else if (job.status === 'done') {
+      for (const [key, url] of [['edit', job.edit], ['view', job.url]]) if (url) { const link = make('a', '', text[key]); link.href = url; actions.append(link, ' '); }
+    }
     item.append(actions);
     if (job.status === 'running') { const bar = make('progress', ''); bar.max = 100; bar.value = job.progress; bar.setAttribute('aria-label', job.label); item.append(bar); }
     const note = [job.when, job.message].filter(Boolean).join(' · ');
