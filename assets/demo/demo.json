@@ -1,0 +1,152 @@
+[
+ {
+  "slug": "ember-court",
+  "title": "Ember Court",
+  "type": "Manhwa",
+  "status": "Ongoing",
+  "author": "Han Seori",
+  "artist": "Studio Marrow",
+  "genres": [
+   "Fantasy",
+   "Romance",
+   "Drama"
+  ],
+  "tags": [
+   "Royalty",
+   "Magic",
+   "Slow burn"
+  ],
+  "excerpt": "Every fire in the winter palace is dying. Only a stove-lighter from the kitchens can keep one burning, and the prince wants to know why.",
+  "synopsis": [
+   "Sena has lit the palace stoves since she was nine. She knows which chimneys sulk, which logs lie, and that she must never let anyone see how the flames lean toward her hands.",
+   "Then the great hearth goes out in the middle of the winter feast, and Prince Ilhan, who has not felt warmth in seven years, notices that he is no longer cold when she walks by."
+  ],
+  "chapters": [
+   "The Stove-Lighter",
+   "Seven Cold Years",
+   "A Room Without Smoke",
+   "What the Hearth Keeps",
+   "The Feast of Lamps"
+  ]
+ },
+ {
+  "slug": "rooftop-signal",
+  "title": "Rooftop Signal",
+  "type": "Manga",
+  "status": "Ongoing",
+  "author": "Mori Takane",
+  "artist": "Mori Takane",
+  "genres": [
+   "Sci-Fi",
+   "Mystery",
+   "Thriller"
+  ],
+  "tags": [
+   "Time travel",
+   "City life",
+   "Radio"
+  ],
+  "excerpt": "Aki repairs old radios on the roof of her apartment block. One of them has started playing tomorrow’s news.",
+  "synopsis": [
+   "The set is older than the building and it should not work at all. But every night at 11:42 a voice named Juno reads the headlines, and every morning the headlines are true.",
+   "When Juno reads out Aki’s own address, she has twenty-four hours to work out who is broadcasting, and why they sound so much like her."
+  ],
+  "chapters": [
+   "11:42 PM",
+   "A Voice Called Juno",
+   "Correct Predictions",
+   "Nineteen Kestrel Street",
+   "The Other End"
+  ]
+ },
+ {
+  "slug": "tidebound",
+  "title": "Tidebound",
+  "type": "Manhua",
+  "status": "Completed",
+  "author": "Lin Yue",
+  "artist": "Bao Works",
+  "genres": [
+   "Adventure",
+   "Fantasy",
+   "Comedy"
+  ],
+  "tags": [
+   "Pirates",
+   "Found family",
+   "Treasure"
+  ],
+  "excerpt": "Captain Mei has a map that redraws itself with every tide, a crew of one, and a debt due on Friday.",
+  "synopsis": [
+   "The Patient Heron is the smallest ship in the harbour and the only one whose captain follows a map that changes its mind. Nobody will sail with her except Bo, who stowed away by accident.",
+   "Together they chase an island that exists for one hour a day, with half the harbour chasing them."
+  ],
+  "chapters": [
+   "The Patient Heron",
+   "High Tide, Wrong Way",
+   "Nine Ships",
+   "The Hour Island",
+   "Friday"
+  ]
+ },
+ {
+  "slug": "the-second-bell",
+  "title": "The Second Bell",
+  "type": "Webcomic",
+  "status": "Ongoing",
+  "author": "Priya Nair",
+  "artist": "Tomás Rey",
+  "genres": [
+   "Slice of Life",
+   "School",
+   "Supernatural"
+  ],
+  "tags": [
+   "Friendship",
+   "Cosy",
+   "Ghosts"
+  ],
+  "excerpt": "At Hillcrest, the first bell is for everyone. The second bell is only heard by students who are late, and it opens a different door.",
+  "synopsis": [
+   "Nila has been late forty-one days in a row. On the forty-second she hears a bell nobody else can hear and finds a classroom that is not on any map of the school.",
+   "Inside is Theo, who has been waiting for the lesson to start since 1987."
+  ],
+  "chapters": [
+   "Forty-Two Days Late",
+   "Room 0",
+   "Homework From 1987",
+   "The Boy in the Yearbook",
+   "Recital"
+  ]
+ },
+ {
+  "slug": "iron-orchard",
+  "title": "Iron Orchard",
+  "type": "Manhwa",
+  "status": "Hiatus",
+  "author": "Dae Vos",
+  "artist": "Ferrum Lab",
+  "genres": [
+   "Action",
+   "Sci-Fi",
+   "Drama"
+  ],
+  "tags": [
+   "Robots",
+   "Post-apocalyptic",
+   "Survival"
+  ],
+  "excerpt": "The last apple trees on earth are guarded by a machine that has forgotten the war is over. Rook has come to steal one apple.",
+  "synopsis": [
+   "Unit 9 was built to hold a hill for six days. It has held it for sixty years, watering the orchard behind it because nobody ordered it to stop.",
+   "Rook is a scavenger with a sick brother and a wrench. She has beaten bigger machines, but none of them ever asked her name."
+  ],
+  "chapters": [
+   "One Apple",
+   "Six Days",
+   "Rust Season",
+   "Smoke on the Road",
+   "Stand Down"
+  ]
+ }
+]

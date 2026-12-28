@@ -12,6 +12,7 @@ namespace WP_Mangaverse\Admin;
 use WP_Mangaverse\Core\Capabilities;
 use WP_Mangaverse\Core\PostTypes;
 use WP_Mangaverse\Database\Tables;
+use WP_Mangaverse\Integrations\DemoImporter;
 use WP_Mangaverse\Media\ImageOptimizer;
 use WP_Mangaverse\Settings;
 use WP_Mangaverse\Storage\Drivers\BunnyDriver;
@@ -157,6 +158,9 @@ final class SettingsPage {
 		if ( ! current_user_can( Capabilities::MANAGE_SETTINGS ) ) {
 			wp_die( esc_html__( 'You do not have permission to change these settings.', 'wp-mangaverse' ), '', array( 'response' => 403 ) );
 		}
+		if ( isset( $_POST['mangaverse_demo'] ) ) {
+			self::handle_demo( sanitize_key( $_POST['mangaverse_demo'] ) );
+		}
 		check_admin_referer( 'mangaverse_settings' );
 
 		[ $values, self::$errors ] = self::sanitize( wp_unslash( $_POST ), self::current() );
@@ -169,9 +173,27 @@ final class SettingsPage {
 
 		if ( isset( $_POST['test'] ) ) {
 			StorageManager::reset();
-			set_transient( 'mangaverse_storage_test_' . get_current_user_id(), self::test_storage( $values['storage_driver'] ), MINUTE_IN_SECONDS );
+			set_transient( 'mangaverse_settings_notice_' . get_current_user_id(), self::test_storage( $values['storage_driver'] ), MINUTE_IN_SECONDS );
 		}
 		wp_safe_redirect( self::url( array( 'done' => 'saved' ) ) );
+		exit;
+	}
+
+	private static function handle_demo( string $action ): void {
+		check_admin_referer( 'mangaverse_demo' );
+		if ( 'remove' === $action ) {
+			$count  = DemoImporter::remove();
+			/* translators: %d: number of series. */
+			$notice = array( 'ok' => true, 'message' => sprintf( _n( '%d demo series removed.', '%d demo series removed.', $count, 'wp-mangaverse' ), $count ) );
+		} else {
+			$result = DemoImporter::import();
+			$notice = is_wp_error( $result )
+				? array( 'ok' => false, 'message' => $result->get_error_message() )
+				/* translators: 1: number of series, 2: number of chapters. */
+				: array( 'ok' => true, 'message' => sprintf( __( 'Demo added: %1$d series with %2$d chapters.', 'wp-mangaverse' ), $result['series'], $result['chapters'] ) );
+		}
+		set_transient( 'mangaverse_settings_notice_' . get_current_user_id(), $notice, MINUTE_IN_SECONDS );
+		wp_safe_redirect( self::url() . '#mv-demo' );
 		exit;
 	}
 
@@ -222,7 +244,7 @@ final class SettingsPage {
 		$current   = self::current();
 		$values    = array_merge( $current, self::$submitted ?? array() );
 		$optimizer = new ImageOptimizer();
-		$test_key  = 'mangaverse_storage_test_' . get_current_user_id();
+		$test_key  = 'mangaverse_settings_notice_' . get_current_user_id();
 		$test      = get_transient( $test_key );
 		delete_transient( $test_key );
 		$stored    = array_column( $wpdb->get_results( 'SELECT storage_driver, COUNT(*) AS total FROM ' . Tables::name( Tables::CHAPTERS ) . ' GROUP BY storage_driver' ), 'total', 'storage_driver' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -325,7 +347,37 @@ final class SettingsPage {
 					<button type="submit" class="button" name="test" value="1"><?php esc_html_e( 'Save and test storage', 'wp-mangaverse' ); ?></button>
 				</div>
 			</form>
+			<?php self::render_demo(); ?>
 		</div>
+		<?php
+	}
+
+	private static function render_demo(): void {
+		$installed = count( DemoImporter::series_ids() );
+		?>
+		<section class="mv-card mv-demo" id="mv-demo">
+			<h2><?php esc_html_e( 'Demo content', 'wp-mangaverse' ); ?></h2>
+			<p><?php esc_html_e( 'Fill your site with five original series to see how everything looks. Each has a cover, synopsis, genres, credits and five illustrated chapters.', 'wp-mangaverse' ); ?></p>
+			<div class="mv-demo__covers">
+				<?php foreach ( array( 'ember-court', 'rooftop-signal', 'tidebound', 'the-second-bell', 'iron-orchard' ) as $slug ) : ?>
+					<img src="<?php echo esc_url( WP_MANGAVERSE_URL . 'assets/demo/' . $slug . '/cover.webp' ); ?>" alt="" loading="lazy" width="800" height="1200">
+				<?php endforeach; ?>
+			</div>
+			<form method="post" action="<?php echo esc_url( self::url() ); ?>">
+				<?php wp_nonce_field( 'mangaverse_demo' ); ?>
+				<?php if ( $installed < 5 ) : ?>
+					<div class="mv-submit"><button type="submit" class="button button-primary" name="mangaverse_demo" value="import"><?php $installed ? esc_html_e( 'Add missing demo series', 'wp-mangaverse' ) : esc_html_e( 'Add demo content', 'wp-mangaverse' ); ?></button></div>
+				<?php endif; ?>
+				<?php if ( $installed ) : ?>
+					<div class="mv-submit"><a class="button" href="<?php echo esc_url( (string) get_post_type_archive_link( PostTypes::POST_TYPE ) ); ?>"><?php esc_html_e( 'View on site', 'wp-mangaverse' ); ?></a></div>
+					<details class="mv-advanced">
+						<summary><?php esc_html_e( 'Remove demo content', 'wp-mangaverse' ); ?></summary>
+						<p><?php esc_html_e( 'This permanently deletes the demo series, including any changes you made to them. Your own series are not touched.', 'wp-mangaverse' ); ?></p>
+						<button type="submit" class="button button-primary mv-danger" name="mangaverse_demo" value="remove"><?php esc_html_e( 'Remove demo content', 'wp-mangaverse' ); ?></button>
+					</details>
+				<?php endif; ?>
+			</form>
+		</section>
 		<?php
 	}
 

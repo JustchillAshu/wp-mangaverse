@@ -98,3 +98,7 @@
 .mv-settings:not(:has([name="storage_driver"][value="bunny"]:checked)) [data-driver="bunny"],
 .mv-settings:has([name="storage_driver"][value="local"]:checked) [data-remote] { display: none; }
 .mv-note { margin: 16px 0 0; padding: 10px 14px; border-left: 4px solid #dba617; background: #fcf9e8; }
+
+.mv-settings .mv-demo { margin-top: 28px; }
+.mv-demo__covers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.mv-demo__covers img { display: block; width: 100%; height: auto; border-radius: 6px; }
