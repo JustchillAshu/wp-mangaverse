@@ -25,6 +25,7 @@ several integrations have not been tried against live services.
 - Scanlators limited to their own series and upload jobs; only editors can lock or take down
 - Permanent deletion of a series also removes chapters, images and reader data
 - Settings page with a storage connection test
+- Uninstall keeps data by default, or removes it completely when asked
 - Demo importer: five original series with 25 chapters
 - Madara importer with dry run
 
@@ -39,6 +40,7 @@ several integrations have not been tried against live services.
 - Latest, popular and new series blocks, shortcode and homepage pattern
 - Anonymous view counts with daily totals, kept for 60 days
 - Chapter titles, canonical URLs, sitemaps, social tags and structured data
+- Classic and block themes, using the theme's own header, footer, colors and buttons
 
 **Paid chapters**
 - Coin wallet with an append-only ledger; every change runs under a per-user lock
@@ -74,7 +76,8 @@ a local server and cause timeouts that are not plugin faults.
 
 ### Manual compatibility checks, 2026-12-28
 
-Run on a separate throwaway WordPress 7.2 install, not covered by the automated suites.
+Not covered by the automated suites. Themes, SEO plugins, permalinks and uninstalling were
+checked on a separate throwaway WordPress 7.2; phones and WooCommerce on the development site.
 
 | Area | Result |
 |---|---|
@@ -85,13 +88,14 @@ Run on a separate throwaway WordPress 7.2 install, not covered by the automated 
 | Uninstall, keeping or deleting data | Pass, including reinstalling afterwards |
 | WooCommerce 11.4.1, checkout with cash on delivery | Buying, unlocking, joining and repeated simultaneous clicks pass |
 
-The WooCommerce row was run on the development site.
-
-Not tried: real phones, real card payments, live S3, R2 or Bunny accounts, and other classic themes such as
-Astra, Kadence or GeneratePress.
+Not tried: real phones, real card payments, live S3, R2 or Bunny accounts, and other
+classic themes such as Astra, Kadence or GeneratePress.
 
 ## Known limits
 
+- Refunding coins that were already spent leaves the reader with a negative balance. What they
+  unlocked, and any membership, stays open.
+- Deleting a user does not remove their coin history.
 - Someone who paid can copy or share the images of a chapter.
 - On S3, R2 and Bunny, locking does not move images of chapters uploaded before schema 1.5.0.
 - Pages of an uploaded chapter cannot be replaced or reordered; delete and upload it again.
