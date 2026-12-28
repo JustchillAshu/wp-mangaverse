@@ -30,6 +30,7 @@ final class IngestionQueue {
 	public const SWEEP_NEXT_HOOK = 'wp_mangaverse_release_sweep_next';
 
 	public const JOB_INGEST_ARCHIVE = 'ingest_archive';
+	public const JOB_DELETE_FILES   = 'delete_files';
 
 	private const STATUS_QUEUED    = 'queued';
 	private const STATUS_RUNNING   = 'running';
@@ -57,6 +58,7 @@ final class IngestionQueue {
 			'wp_mangaverse_job_handlers',
 			array(
 				self::JOB_INGEST_ARCHIVE => array( $this, 'handle_ingest_archive' ),
+				self::JOB_DELETE_FILES   => array( \WP_Mangaverse\Core\SeriesCleaner::class, 'run_job' ),
 			)
 		);
 	}

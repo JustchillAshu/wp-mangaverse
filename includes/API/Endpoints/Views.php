@@ -3,7 +3,6 @@
 namespace WP_Mangaverse\API\Endpoints;
 
 use WP_Mangaverse\API\RestController;
-use WP_Mangaverse\Core\PostTypes;
 use WP_Mangaverse\Database\Tables;
 
 defined( 'ABSPATH' ) || exit;
@@ -46,14 +45,6 @@ final class Views {
 			$response->header( 'Cache-Control', 'no-store' );
 		}
 		return $response;
-	}
-
-	/** Runs on deleted_post. */
-	public static function forget( int $post_id, \WP_Post $post ): void {
-		global $wpdb;
-		if ( PostTypes::POST_TYPE === $post->post_type ) {
-			$wpdb->delete( Tables::name( Tables::VIEWS ), array( 'series_id' => $post_id ), array( '%d' ) );
-		}
 	}
 
 	/** Runs with the hourly release sweep. */

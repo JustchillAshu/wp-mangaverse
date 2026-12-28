@@ -33,7 +33,7 @@ try {
 	}
 	foreach ( array( 'one', 'two' ) as $key ) {
 		$series[ $key ] = wp_insert_post( array( 'post_type' => 'manga_series', 'post_status' => 'publish', 'post_author' => $users[ $key ], 'post_title' => 'Mangaverse upload fixture ' . $key ) );
-		$wpdb->insert( $jobs, array( 'job_type' => 'fixture', 'status' => 'failed', 'payload' => '{}', 'user_id' => $users[ $key ], 'run_after' => '2999-01-01 00:00:00' ) );
+		$wpdb->insert( $jobs, array( 'job_type' => 'ingest_archive', 'status' => 'failed', 'payload' => '{}', 'user_id' => $users[ $key ], 'run_after' => '2999-01-01 00:00:00' ) );
 		$job_ids[ $key ] = (int) $wpdb->insert_id;
 	}
 	$upload = static function ( string $target ) use ( $capture, $series ): string {

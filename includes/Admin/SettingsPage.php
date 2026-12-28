@@ -11,6 +11,7 @@ namespace WP_Mangaverse\Admin;
 
 use WP_Mangaverse\Core\Capabilities;
 use WP_Mangaverse\Core\PostTypes;
+use WP_Mangaverse\Core\SeriesCleaner;
 use WP_Mangaverse\Database\Tables;
 use WP_Mangaverse\Frontend\Library;
 use WP_Mangaverse\Integrations\DemoImporter;
@@ -189,7 +190,12 @@ final class SettingsPage {
 
 	private static function handle_demo( string $action ): void {
 		check_admin_referer( 'mangaverse_demo' );
-		if ( 'remove' === $action ) {
+		if ( 'clean' === $action ) {
+			$orphans = SeriesCleaner::orphans();
+			array_map( array( SeriesCleaner::class, 'purge' ), $orphans );
+			/* translators: %d: number of series. */
+			$notice = array( 'ok' => true, 'message' => sprintf( _n( 'Leftovers of %d deleted series removed.', 'Leftovers of %d deleted series removed.', count( $orphans ), 'wp-mangaverse' ), count( $orphans ) ) );
+		} elseif ( 'remove' === $action ) {
 			$count  = DemoImporter::remove();
 			/* translators: %d: number of series. */
 			$notice = array( 'ok' => true, 'message' => sprintf( _n( '%d demo series removed.', '%d demo series removed.', $count, 'wp-mangaverse' ), $count ) );
@@ -397,7 +403,18 @@ final class SettingsPage {
 
 	private static function render_demo(): void {
 		$installed = count( DemoImporter::series_ids() );
+		$orphans   = count( SeriesCleaner::orphans() );
 		?>
+		<?php if ( $orphans ) : ?>
+		<section class="mv-card mv-demo">
+			<h2><?php esc_html_e( 'Leftover chapters', 'wp-mangaverse' ); ?></h2>
+			<p><?php echo esc_html( sprintf( /* translators: %d: number of series. */ _n( '%d series was deleted, but its chapters and images are still stored. Nobody can open them.', '%d series were deleted, but their chapters and images are still stored. Nobody can open them.', $orphans, 'wp-mangaverse' ), $orphans ) ); ?></p>
+			<form method="post" action="<?php echo esc_url( self::url() ); ?>">
+				<?php wp_nonce_field( 'mangaverse_demo' ); ?>
+				<button type="submit" class="button" name="mangaverse_demo" value="clean"><?php esc_html_e( 'Remove leftovers', 'wp-mangaverse' ); ?></button>
+			</form>
+		</section>
+		<?php endif; ?>
 		<section class="mv-card mv-demo" id="mv-demo">
 			<h2><?php esc_html_e( 'Demo content', 'wp-mangaverse' ); ?></h2>
 			<p><?php esc_html_e( 'Fill your site with five original series to see how everything looks. Each has a cover, synopsis, genres, credits and five illustrated chapters.', 'wp-mangaverse' ); ?></p>

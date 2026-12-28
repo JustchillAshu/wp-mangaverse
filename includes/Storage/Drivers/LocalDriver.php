@@ -76,7 +76,20 @@ final class LocalDriver implements StorageDriverInterface {
 			return true;
 		}
 
-		return @unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		if ( ! @unlink( $path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+			return false;
+		}
+
+		// Tidy up {series}/{chapter} folders; rmdir() refuses folders that still hold files.
+		$folder = dirname( \WP_Mangaverse\Storage\StorageManager::normalize_key( $objectKey ) );
+		while ( '.' !== $folder && '' !== $folder && '/' !== $folder ) {
+			$directory = $this->absolute_path( $folder );
+			if ( false === $directory || ! @rmdir( $directory ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+				break;
+			}
+			$folder = dirname( $folder );
+		}
+		return true;
 	}
 
 	private function subdir(): string {

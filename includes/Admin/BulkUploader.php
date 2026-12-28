@@ -419,7 +419,7 @@ final class BulkUploader {
 		}
 
 		$queue = IngestionQueue::instance();
-		$jobs  = $queue->get_jobs( array( 'limit' => 50, 'user_id' => self::job_scope() ) );
+		$jobs  = $queue->get_jobs( array( 'type' => IngestionQueue::JOB_INGEST_ARCHIVE, 'limit' => 50, 'user_id' => self::job_scope() ) );
 
 		wp_send_json_success(
 			array(

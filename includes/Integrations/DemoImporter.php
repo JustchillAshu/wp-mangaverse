@@ -11,7 +11,6 @@
 
 namespace WP_Mangaverse\Integrations;
 
-use WP_Mangaverse\Core\ChapterEditor;
 use WP_Mangaverse\Core\PostTypes;
 use WP_Mangaverse\Core\Taxonomies;
 use WP_Mangaverse\Database\Tables;
@@ -178,15 +177,11 @@ final class DemoImporter {
 	}
 
 	private static function remove_series( int $id ): void {
-		global $wpdb;
-		$table = Tables::name( Tables::CHAPTERS );
-		foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE series_id = %d", $id ) ) as $chapter ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			ChapterEditor::delete( (int) $chapter );
-		}
 		$cover = (int) get_post_thumbnail_id( $id );
 		if ( $cover && get_post_meta( $cover, self::MARK, true ) ) {
 			wp_delete_attachment( $cover, true );
 		}
+		// Chapters and images go with it, see SeriesCleaner.
 		wp_delete_post( $id, true );
 	}
 }
