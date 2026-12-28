@@ -30,6 +30,75 @@ final class ImageOptimizer {
 	}
 
 	/**
+	 * Optimizes $source into one or more pages.
+	 *
+	 * Long webtoon strips are cut into full-width slices: shrinking them to the
+	 * size limit would make them unreadable, and WebP stops at 16383 px. The
+	 * vertical reader shows slices without gaps.
+	 *
+	 * @param array<string, mixed> $overrides See optimize().
+	 * @return array<int, array<string, mixed>>|\WP_Error Results in reading order; all or nothing.
+	 */
+	public function optimize_pages( string $source, string $destination, array $overrides = array() ): array|\WP_Error {
+		$pages = array();
+
+		foreach ( $this->slices( $source, $overrides ) as $index => $crop ) {
+			$result = $this->optimize( $source, $destination . '-' . $index, null === $crop ? $overrides : array( 'crop' => $crop ) + $overrides );
+
+			if ( is_wp_error( $result ) ) {
+				foreach ( $pages as $page ) {
+					@unlink( $page['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+				}
+				return $result;
+			}
+
+			$pages[] = $result;
+		}
+
+		return $pages;
+	}
+
+	/**
+	 * Vertical cuts as [top, height] in source pixels, or a single null for no cut.
+	 *
+	 * @return array<int, array{0:int,1:int}|null>
+	 */
+	private function slices( string $source, array $overrides ): array {
+		$size = is_file( $source ) ? @getimagesize( $source ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( false === $size ) {
+			return array( null );
+		}
+
+		$width  = (int) $size[0];
+		$height = (int) $size[1];
+		$limit  = (int) ( $overrides['max_dimension'] ?? $this->settings->get( 'image_max_dimension', 2560 ) );
+		// At least as tall as wide, so a slice is only ever shrunk to fit its width.
+		$slice  = max( $limit > 0 ? $limit : 4096, $width );
+
+		if ( $height <= 2 * $width || $height <= $slice || $this->is_rotated( $source ) ) {
+			return array( null );
+		}
+
+		$count = (int) ceil( $height / $slice );
+		$cuts  = array();
+		for ( $i = 0; $i < $count; $i++ ) {
+			$top    = intdiv( $i * $height, $count );
+			$cuts[] = array( $top, intdiv( ( $i + 1 ) * $height, $count ) - $top );
+		}
+
+		return $cuts;
+	}
+
+	/** Photos stored sideways are only "tall" until auto-orientation turns them. */
+	private function is_rotated( string $source ): bool {
+		if ( 'jpeg' !== $this->detector->detect( $source ) || ! function_exists( 'exif_read_data' ) ) {
+			return false;
+		}
+		$exif = @exif_read_data( $source ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		return (int) ( is_array( $exif ) ? ( $exif['Orientation'] ?? 1 ) : 1 ) >= 5;
+	}
+
+	/**
 	 * Optimizes $source into $destination.
 	 *
 	 * @param string               $source      Absolute source path.
@@ -37,7 +106,8 @@ final class ImageOptimizer {
 	 * @param array{
 	 *     format?: string,
 	 *     quality?: int,
-	 *     max_dimension?: int
+	 *     max_dimension?: int,
+	 *     crop?: array{0:int,1:int}
 	 * } $overrides Optional per-job overrides of settings.
 	 *
 	 * @return array{path:string,format:string,mime:string,width:int,height:int,optimized:bool,engine:string}|\WP_Error
@@ -71,12 +141,13 @@ final class ImageOptimizer {
 
 		$width  = (int) $size[0];
 		$height = (int) $size[1];
+		$crop   = $overrides['crop'] ?? null;
 
 		// Auto-orientation can swap dimensions; Imagick path recomputes after orient.
 		$needs_resize = $max_dim > 0 && ( $width > $max_dim || $height > $max_dim );
 
 		// Fast path: same codec, no resize — preserve bytes, strip nothing.
-		if ( $target === $source_codec && ! $needs_resize ) {
+		if ( null === $crop && $target === $source_codec && ! $needs_resize ) {
 			if ( ! $this->prepare_destination( $destination ) ) {
 				return new \WP_Error( 'mangaverse_image_write', __( 'Destination directory is not writable.', 'wp-mangaverse' ) );
 			}
@@ -104,8 +175,8 @@ final class ImageOptimizer {
 
 		try {
 			$result = 'imagick' === $engine
-				? $this->with_imagick( $source, $destination, $target, $quality, $max_dim )
-				: $this->with_gd( $source, $destination, $source_codec, $target, $quality, $max_dim );
+				? $this->with_imagick( $source, $destination, $target, $quality, $max_dim, $crop )
+				: $this->with_gd( $source, $destination, $source_codec, $target, $quality, $max_dim, $crop );
 		} catch ( \Throwable $e ) {
 			return new \WP_Error( 'mangaverse_image_failed', $e->getMessage() );
 		}
@@ -222,7 +293,7 @@ final class ImageOptimizer {
 	/**
 	 * @return array{width:int,height:int}|null
 	 */
-	private function with_imagick( string $source, string $destination, string $target, int $quality, int $max_dim ): ?array {
+	private function with_imagick( string $source, string $destination, string $target, int $quality, int $max_dim, ?array $crop ): ?array {
 		$im = new \Imagick();
 
 		try {
@@ -239,6 +310,11 @@ final class ImageOptimizer {
 			if ( $frame_count > 1 ) {
 				$im->setIteratorIndex( 0 );
 				$im->setImagePage( 0, 0 );
+			}
+
+			if ( null !== $crop ) {
+				$im->cropImage( $im->getImageWidth(), $crop[1], 0, $crop[0] );
+				$im->setImagePage( 0, 0, 0, 0 );
 			}
 
 			if ( method_exists( $im, 'autoOrient' ) ) {
@@ -286,7 +362,7 @@ final class ImageOptimizer {
 	/**
 	 * @return array{width:int,height:int}|null
 	 */
-	private function with_gd( string $source, string $destination, string $source_codec, string $target, int $quality, int $max_dim ): ?array {
+	private function with_gd( string $source, string $destination, string $source_codec, string $target, int $quality, int $max_dim, ?array $crop ): ?array {
 		$loader = array(
 			'jpeg' => 'imagecreatefromjpeg',
 			'png'  => 'imagecreatefrompng',
@@ -303,6 +379,15 @@ final class ImageOptimizer {
 
 		if ( false === $image ) {
 			return null;
+		}
+
+		if ( null !== $crop ) {
+			$part = imagecrop( $image, array( 'x' => 0, 'y' => $crop[0], 'width' => imagesx( $image ), 'height' => $crop[1] ) );
+			imagedestroy( $image );
+			if ( false === $part ) {
+				return null;
+			}
+			$image = $part;
 		}
 
 		$width  = imagesx( $image );

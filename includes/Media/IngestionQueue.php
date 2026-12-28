@@ -595,49 +595,52 @@ final class IngestionQueue {
 
 			$working = $tmp_dir . '/work-' . $position;
 
-			$optimized = $optimizer->optimize( $source, $working );
+			$optimized_pages = $optimizer->optimize_pages( $source, $working );
 
 			@unlink( $source ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 
-			if ( is_wp_error( $optimized ) ) {
+			if ( is_wp_error( $optimized_pages ) ) {
 				$skipped++;
 				continue;
 			}
 
-			$page_index++;
+			// A long strip yields several pages.
+			foreach ( $optimized_pages as $optimized ) {
+				$page_index++;
 
-			$extension  = (string) ( $detector->extension( $optimized['format'] ) ?: 'bin' );
-			$object_key = sprintf( '%d/%d/%03d.%s', $series_id, $chapter_id, $page_index, $extension );
+				$extension  = (string) ( $detector->extension( $optimized['format'] ) ?: 'bin' );
+				$object_key = sprintf( '%d/%d/%03d.%s', $series_id, $chapter_id, $page_index, $extension );
 
-			if ( ! $driver->store( $object_key, $optimized['path'], $optimized['mime'] ) ) {
+				if ( ! $driver->store( $object_key, $optimized['path'], $optimized['mime'] ) ) {
+					@unlink( $optimized['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+					$this->rollback( $chapter_id, $object_keys, $driver, $extractor, $tmp_dir );
+					return new \WP_Error( 'mangaverse_store_failed', __( 'Storage driver rejected a page upload.', 'wp-mangaverse' ) );
+				}
+
 				@unlink( $optimized['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-				$this->rollback( $chapter_id, $object_keys, $driver, $extractor, $tmp_dir );
-				return new \WP_Error( 'mangaverse_store_failed', __( 'Storage driver rejected a page upload.', 'wp-mangaverse' ) );
+
+				$page_inserted = $wpdb->insert(
+					$table_pages,
+					array(
+						'chapter_id' => $chapter_id,
+						'page_index' => $page_index,
+						'object_key' => $object_key,
+						'mime_type'  => (string) $optimized['mime'],
+						'width'      => (int) $optimized['width'],
+						'height'     => (int) $optimized['height'],
+					),
+					array( '%d', '%d', '%s', '%s', '%d', '%d' )
+				);
+
+				if ( false === $page_inserted ) {
+					$this->rollback( $chapter_id, $object_keys, $driver, $extractor, $tmp_dir );
+					return new \WP_Error( 'mangaverse_page_insert', __( 'Could not record a page row.', 'wp-mangaverse' ) );
+				}
+
+				$object_keys[] = $object_key;
 			}
 
-			@unlink( $optimized['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-
-			$page_inserted = $wpdb->insert(
-				$table_pages,
-				array(
-					'chapter_id' => $chapter_id,
-					'page_index' => $page_index,
-					'object_key' => $object_key,
-					'mime_type'  => (string) $optimized['mime'],
-					'width'      => (int) $optimized['width'],
-					'height'     => (int) $optimized['height'],
-				),
-				array( '%d', '%d', '%s', '%s', '%d', '%d' )
-			);
-
-			if ( false === $page_inserted ) {
-				$this->rollback( $chapter_id, $object_keys, $driver, $extractor, $tmp_dir );
-				return new \WP_Error( 'mangaverse_page_insert', __( 'Could not record a page row.', 'wp-mangaverse' ) );
-			}
-
-			$object_keys[] = $object_key;
-
-			$progress( 15 + (int) floor( 80 * $page_index / $total ), sprintf( /* translators: 1: processed pages, 2: total files. */ __( 'Processed page %1$d of %2$d…', 'wp-mangaverse' ), $page_index, $total ) );
+			$progress( 15 + (int) floor( 80 * ( $position + 1 ) / $total ), sprintf( /* translators: 1: processed images, 2: total images. */ __( 'Processed image %1$d of %2$d…', 'wp-mangaverse' ), $position + 1, $total ) );
 		}
 
 		$extractor->delete_dir( $tmp_dir );

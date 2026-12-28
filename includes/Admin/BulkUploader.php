@@ -212,7 +212,7 @@ final class BulkUploader {
 					<h3><?php esc_html_e( 'Images inside it', 'wp-mangaverse' ); ?></h3>
 					<div class="mv-formats"><?php foreach ( array( 'jpg', 'png', 'webp', 'avif', 'gif' ) as $extension ) : ?><code>.<?php echo esc_html( $extension ); ?></code> <?php endforeach; ?></div>
 					<?php if ( $max_side > 0 ) : ?>
-						<p><?php echo esc_html( sprintf( /* translators: %d: pixels. */ __( 'Keep each image within %d px on its longest side. Larger ones are shrunk to fit, so cut long webtoon strips into shorter slices.', 'wp-mangaverse' ), $max_side ) ); ?></p>
+						<p><?php echo esc_html( sprintf( /* translators: %d: pixels. */ __( 'Long webtoon strips are fine: they are split into pages automatically and read as one. Images over %d px are resized.', 'wp-mangaverse' ), $max_side ) ); ?></p>
 					<?php endif; ?>
 
 					<h3><?php esc_html_e( 'Name pages in reading order', 'wp-mangaverse' ); ?></h3>
