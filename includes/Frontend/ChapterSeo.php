@@ -30,11 +30,14 @@ final class ChapterSeo {
 		add_filter( 'wp_robots', array( self::class, 'robots' ), PHP_INT_MAX );
 
 		// Yoast SEO and Rank Math replace the core tags with their own.
-		foreach ( array( 'wpseo_title', 'rank_math/frontend/title' ) as $hook ) {
+		foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title' ) as $hook ) {
 			add_filter( $hook, array( self::class, 'plugin_title' ) );
 		}
 		foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical' ) as $hook ) {
 			add_filter( $hook, array( self::class, 'canonical' ) );
+		}
+		foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description', 'rank_math/frontend/description' ) as $hook ) {
+			add_filter( $hook, array( self::class, 'plugin_description' ) );
 		}
 		add_filter( 'rank_math/frontend/robots', array( self::class, 'rank_math_robots' ) );
 	}
@@ -75,6 +78,12 @@ final class ChapterSeo {
 
 	public static function plugin_title(): string {
 		return self::title() . ' - ' . get_bloginfo( 'name', 'display' );
+	}
+
+	/** Unreadable chapters get none, so they never repeat the series' text. */
+	public static function plugin_description(): string {
+		$series = is_array( self::$context ) ? get_post( self::$context['series_id'] ) : null;
+		return $series && self::is_indexable() ? SocialMeta::description( $series, self::$context ) : '';
 	}
 
 	/** An empty value makes WordPress and the SEO plugins omit the tag. */

@@ -29,6 +29,7 @@ final class Catalog {
 		add_action( 'pre_get_posts', array( self::class, 'prepare_query' ) );
 		add_filter( 'posts_clauses', array( self::class, 'sort_by_activity' ), 10, 2 );
 		add_filter( 'wp_robots', array( self::class, 'robots' ) );
+		add_filter( 'rank_math/frontend/robots', array( self::class, 'rank_math_robots' ) );
 	}
 
 	public static function is_catalog( ?\WP_Query $query = null ): bool {
@@ -103,11 +104,20 @@ final class Catalog {
 
 	/** Filter combinations are endless near-duplicates; keep them out of search engines. */
 	public static function robots( array $robots ): array {
-		if ( self::is_catalog() && ( self::is_filtered() || '' !== self::param( 'mv_sort' ) ) ) {
+		if ( self::is_variant() ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
 		}
 		return $robots;
+	}
+
+	/** Rank Math replaces the core robots tag with its own. */
+	public static function rank_math_robots( array $robots ): array {
+		return self::is_variant() ? array( 'index' => 'noindex', 'follow' => 'follow' ) : $robots;
+	}
+
+	private static function is_variant(): bool {
+		return self::is_catalog() && ( self::is_filtered() || '' !== self::param( 'mv_sort' ) );
 	}
 
 	/** Column counts as CSS variables; tablets get at most four. */

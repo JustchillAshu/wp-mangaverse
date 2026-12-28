@@ -128,7 +128,7 @@ final class SocialMeta {
 		return array( '@context' => 'https://schema.org', '@graph' => array( $node, array( '@type' => 'BreadcrumbList', 'itemListElement' => $items ) ) );
 	}
 
-	private static function description( \WP_Post $series, ?array $chapter ): string {
+	public static function description( \WP_Post $series, ?array $chapter ): string {
 		if ( $chapter ) {
 			return self::plain( sprintf( /* translators: 1: series title, 2: chapter heading. */ __( 'Read %1$s %2$s online.', 'wp-mangaverse' ), get_the_title( $series ), ChapterSeo::heading( $chapter ) ) );
 		}
