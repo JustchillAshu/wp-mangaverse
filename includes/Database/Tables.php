@@ -23,6 +23,7 @@ final class Tables {
 	public const UNLOCKS     = 'unlocks';
 	public const COIN_LEDGER = 'coin_ledger';
 	public const JOBS        = 'jobs';
+	public const VIEWS       = 'views';
 
 	public const PREFIX = 'mangaverse_';
 
@@ -40,6 +41,7 @@ final class Tables {
 			self::UNLOCKS,
 			self::COIN_LEDGER,
 			self::JOBS,
+			self::VIEWS,
 		);
 	}
 
@@ -71,6 +73,7 @@ final class Tables {
 			self::UNLOCKS     => array( 'id', 'user_id', 'chapter_id', 'unlock_type' ),
 			self::COIN_LEDGER => array( 'id', 'user_id', 'delta', 'reason' ),
 			self::JOBS        => array( 'id', 'job_type', 'status' ),
+			self::VIEWS       => array( 'series_id', 'view_day', 'views' ),
 		);
 	}
 }

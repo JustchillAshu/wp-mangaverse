@@ -14,7 +14,12 @@ final class ChapterList {
 	}
 
 	public static function enqueue_style(): void {
-		wp_enqueue_style( 'mangaverse-series', WP_MANGAVERSE_URL . 'assets/build/series.css', array(), (string) filemtime( WP_MANGAVERSE_DIR . 'assets/build/series.css' ) );
+		self::register_style();
+		wp_enqueue_style( 'mangaverse-series' );
+	}
+
+	public static function register_style(): void {
+		wp_register_style( 'mangaverse-series', WP_MANGAVERSE_URL . 'assets/build/series.css', array(), (string) filemtime( WP_MANGAVERSE_DIR . 'assets/build/series.css' ) );
 	}
 
 	/** First ('asc') or latest ('desc') public chapter, if any. */

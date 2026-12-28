@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Migrations {
 
-	public const DB_VERSION = '1.3.0';
+	public const DB_VERSION = '1.4.0';
 
 	public const OPTION_DB_VERSION = 'wp_mangaverse_db_version';
 
@@ -136,6 +136,7 @@ final class Migrations {
 		$unlocks  = Tables::name( Tables::UNLOCKS );
 		$ledger   = Tables::name( Tables::COIN_LEDGER );
 		$jobs     = Tables::name( Tables::JOBS );
+		$views    = Tables::name( Tables::VIEWS );
 
 		return array(
 			// chapters (spec §4.2).
@@ -252,6 +253,15 @@ final class Migrations {
 				PRIMARY KEY  (id),
 				KEY idx_status_run (status, run_after),
 				KEY idx_type_status (job_type, status)
+			) {$suffix}",
+
+			// views — anonymous daily totals behind the "popular" lists.
+			"CREATE TABLE {$views} (
+				series_id BIGINT UNSIGNED NOT NULL,
+				view_day DATE NOT NULL,
+				views INT UNSIGNED NOT NULL DEFAULT 0,
+				PRIMARY KEY  (series_id, view_day),
+				KEY idx_day (view_day)
 			) {$suffix}",
 		);
 	}

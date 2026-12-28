@@ -17,6 +17,8 @@ $wp_rest_server = new class {
 require __DIR__ . '/../includes/API/RestController.php';
 require __DIR__ . '/../includes/API/Endpoints/Chapters.php';
 require __DIR__ . '/../includes/API/Endpoints/UserState.php';
+require __DIR__ . '/../includes/API/Endpoints/Library.php';
+require __DIR__ . '/../includes/API/Endpoints/Views.php';
 WP_Mangaverse\API\RestController::register();
 $list = $wp_rest_server->routes['/wp-mangaverse/v1/series/(?P<series_id>\d+)/chapters']['args'];
 $cases = array(

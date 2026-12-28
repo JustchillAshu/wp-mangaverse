@@ -77,6 +77,8 @@ final class Plugin {
 		add_filter( 'show_admin_bar', array( \WP_Mangaverse\Frontend\Reader::class, 'admin_bar' ), 99 );
 		add_action( 'wp_head', array( \WP_Mangaverse\Frontend\SocialMeta::class, 'render' ), 2 );
 		\WP_Mangaverse\Frontend\Catalog::register();
+		add_action( 'deleted_post', array( \WP_Mangaverse\API\Endpoints\Views::class, 'forget' ), 10, 2 );
+		add_action( \WP_Mangaverse\Media\IngestionQueue::SWEEP_HOOK, array( \WP_Mangaverse\API\Endpoints\Views::class, 'prune' ) );
 		\WP_Mangaverse\Core\Sitemaps::register();
 		add_action( 'rest_api_init', array( \WP_Mangaverse\API\RestController::class, 'register' ) );
 		add_action( 'wp_enqueue_scripts', array( \WP_Mangaverse\Frontend\ChapterList::class, 'enqueue_styles' ) );
@@ -96,6 +98,7 @@ final class Plugin {
 		\WP_Mangaverse\Admin\ChapterManager::register();
 		BulkUploader::register();
 		\WP_Mangaverse\Frontend\Library::register();
+		\WP_Mangaverse\Frontend\SeriesList::register();
 		\WP_Mangaverse\Admin\SettingsPage::register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {

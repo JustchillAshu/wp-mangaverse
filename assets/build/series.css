@@ -3,7 +3,7 @@
  * --mv-accent reads the accent of common themes (BuddyX, Astra, Kadence, GeneratePress,
  * block themes with a "primary" color) and otherwise falls back to the text color.
  */
-.mangaverse-series, .mangaverse-archive, .mangaverse-library { --mv-accent: var(--bx-color-accent-text, var(--ast-global-color-0, var(--global-palette1, var(--accent, var(--wp--preset--color--primary, currentColor))))); --mv-accent-soft: color-mix(in srgb, var(--mv-accent) 10%, transparent); --mv-line: color-mix(in srgb, currentColor 14%, transparent); --mv-soft: color-mix(in srgb, currentColor 7%, transparent); }
+.mangaverse-series, .mangaverse-archive, .mangaverse-library, .mangaverse-list { --mv-accent: var(--bx-color-accent-text, var(--ast-global-color-0, var(--global-palette1, var(--accent, var(--wp--preset--color--primary, currentColor))))); --mv-accent-soft: color-mix(in srgb, var(--mv-accent) 10%, transparent); --mv-line: color-mix(in srgb, currentColor 14%, transparent); --mv-soft: color-mix(in srgb, currentColor 7%, transparent); }
 .mangaverse-series, .mangaverse-archive { box-sizing: border-box; width: 100%; max-width: 1120px; margin-inline: auto; padding-block: 2.5rem 3.5rem; }
 .mangaverse-cover { display: grid; place-items: center; overflow: hidden; aspect-ratio: 2 / 3; border-radius: 12px; background: var(--mv-soft); }
 .mangaverse-cover img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; object-fit: cover; }
@@ -26,16 +26,16 @@
 .mangaverse-archive a.mangaverse-filters__clear { padding: 0 .5rem; color: var(--mv-accent); }
 
 .mangaverse-archive__grid { display: grid; grid-template-columns: repeat(var(--mv-columns, 6), minmax(0, 1fr)); gap: 2rem 1.25rem; }
-.mangaverse-archive .mangaverse-card { min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+:is(.mangaverse-archive, .mangaverse-list) .mangaverse-card { min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .mangaverse-card a { display: block; color: inherit; text-decoration: none; }
 .mangaverse-card .mangaverse-cover { position: relative; }
 .mangaverse-card .mangaverse-card__type { position: absolute; bottom: .5rem; left: .5rem; padding: .2rem .55rem; border-radius: 6px; background: rgb(0 0 0 / .72); color: #fff; font-size: .72rem; font-style: normal; font-weight: 600; line-height: 1.4; }
 .mangaverse-card .mangaverse-cover { transition: transform .18s ease, box-shadow .18s ease; }
 .mangaverse-card__link:hover .mangaverse-cover { transform: translateY(-4px); box-shadow: 0 12px 28px rgb(0 0 0 / .22); }
-.mangaverse-archive .mangaverse-card h2 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: .75rem 0 0; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+:is(.mangaverse-archive, .mangaverse-list) .mangaverse-card :is(h2, h3) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: .75rem 0 0; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
 .mangaverse-card p { margin: .3rem 0 0; font-size: .8rem; opacity: .7; }
-.mangaverse-archive .mangaverse-card a.mangaverse-card__chapter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; margin-top: .5rem; padding: .35rem .6rem; border-radius: 7px; background: var(--mv-soft); font-size: .82rem; font-weight: 600; }
-.mangaverse-archive .mangaverse-card a.mangaverse-card__chapter:hover { background: var(--mv-accent-soft); color: var(--mv-accent); }
+:is(.mangaverse-archive, .mangaverse-list) .mangaverse-card a.mangaverse-card__chapter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; margin-top: .5rem; padding: .35rem .6rem; border-radius: 7px; background: var(--mv-soft); font-size: .82rem; font-weight: 600; }
+:is(.mangaverse-archive, .mangaverse-list) .mangaverse-card a.mangaverse-card__chapter:hover { background: var(--mv-accent-soft); color: var(--mv-accent); }
 .mangaverse-card__chapter time { font-weight: 400; opacity: .7; }
 
 .mangaverse-archive .mangaverse-pagination { margin: 2.75rem 0 0; padding: 0; border: 0; }
@@ -62,7 +62,7 @@
 .mangaverse-facts dd { margin: 0; font-weight: 600; }
 .mangaverse-facts a { color: inherit; text-decoration: none; }
 .mangaverse-facts a:hover { color: var(--mv-accent); }
-.mangaverse-card__link:hover h2 { color: var(--mv-accent); }
+.mangaverse-card__link:hover :is(h2, h3) { color: var(--mv-accent); }
 .mangaverse-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
 /* Colors, shape and hover of the main button come from the theme's .wp-element-button. */
 .mangaverse-series a.mangaverse-button { padding: .75rem 1.5rem; font-weight: 600; text-decoration: none; }
@@ -128,3 +128,13 @@
 .mangaverse-library button.mangaverse-library__remove:hover { border-color: var(--mv-accent); color: var(--mv-accent); }
 .mangaverse-library .mangaverse-empty { padding: 2.5rem 1rem; border: 1px dashed var(--mv-line); border-radius: 12px; text-align: center; }
 .mangaverse-library .mangaverse-empty a { color: var(--mv-accent); }
+
+/* Series lists on any page */
+.mangaverse-list { margin-block: 2.5rem; }
+.mangaverse-list__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.mangaverse-list__head h2 { margin: 0; font-size: 1.5rem; }
+.mangaverse-list__head a { flex: none; color: var(--mv-accent); font-weight: 600; text-decoration: none; }
+.mangaverse-list__head a:hover { text-decoration: underline; }
+/* Up to --mv-columns columns, fewer when a card would get narrower than 120px. */
+.mangaverse-list__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(120px, (100% - (var(--mv-columns, 6) - 1) * 1.25rem) / var(--mv-columns, 6)), 1fr)); gap: 1.75rem 1.25rem; }
+.mangaverse-card .mangaverse-card__rank { position: absolute; top: 0; left: 0; display: grid; place-items: center; min-width: 2.1rem; height: 2.1rem; padding: 0 .5rem; border-bottom-right-radius: 10px; background: rgb(0 0 0 / .78); color: #fff; font-size: 1rem; line-height: 1; }

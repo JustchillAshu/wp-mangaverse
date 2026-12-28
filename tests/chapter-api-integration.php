@@ -22,7 +22,7 @@ $get = static function ( string $route, array $params = array(), string $method 
 $failure = null;
 try {
 	$assert( '1' === $wpdb->get_var( 'SELECT 1' ), 'database connection' );
-	$assert( '1.3.0' === get_option( 'wp_mangaverse_db_version' ), 'schema version' );
+	$assert( WP_Mangaverse\Database\Migrations::DB_VERSION === get_option( 'wp_mangaverse_db_version' ), 'schema version' );
 	foreach ( array( 'publish', 'draft' ) as $status ) {
 		$id = wp_insert_post( array( 'post_type' => 'manga_series', 'post_status' => $status, 'post_title' => 'Mangaverse API fixture ' . wp_generate_uuid4() ), true );
 		if ( is_wp_error( $id ) ) { throw new RuntimeException( $id->get_error_message() ); }

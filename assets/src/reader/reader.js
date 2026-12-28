@@ -300,7 +300,23 @@
     }
     goPage(anchor);
   }
+  let viewTimer;
+  /** Counts a view after five seconds of reading, once per chapter in 12 hours on this device. */
+  function countView(chapter) {
+    clearTimeout(viewTimer);
+    viewTimer = setTimeout(() => {
+      if (document.hidden) { countView(chapter); return; }
+      const now = Date.now(), key = 'mangaverse-viewed', seen = {};
+      try {
+        for (const [id,time] of Object.entries(JSON.parse(localStorage.getItem(key) || '{}'))) if (now-time < 43200000) seen[id] = time;
+        if (seen[chapter.id]) return;
+        seen[chapter.id] = now; localStorage.setItem(key, JSON.stringify(seen));
+      } catch { return; /* Without storage repeats cannot be recognized, so do not count. */ }
+      fetch(apiURL('/chapters/'+chapter.id+'/view'), {method:'POST',credentials:'omit',keepalive:true}).catch(() => {});
+    }, 5000);
+  }
   function clear() {
+    clearTimeout(viewTimer);
     state?.leave();
     stopScroll();
     observer?.disconnect(); resizeObserver?.disconnect();
@@ -356,7 +372,7 @@
         const option = document.createElement('option'); option.value = String(index); option.textContent = pageLabel(page.index); jump.append(option);
       });
       container.append(fragment); status.hidden = true; jump.hidden = jumpLabel.hidden = modes.hidden = false;
-      controls.hidden = settings.hidden = false;
+      controls.hidden = settings.hidden = false; countView(chapter);
       configureMode();
       const entered = entry; entry = null;
       if (entered?.[2]) goPage(pages.findIndex(page => page.index === Number(entered[2])));

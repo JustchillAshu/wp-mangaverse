@@ -9,6 +9,7 @@
 namespace WP_Mangaverse\Frontend;
 
 use WP_Mangaverse\Core\PostTypes;
+use WP_Mangaverse\Core\RewriteRules;
 use WP_Mangaverse\Core\Taxonomies;
 use WP_Mangaverse\Database\Tables;
 use WP_Mangaverse\Settings;
@@ -24,12 +25,9 @@ final class Catalog {
 		'mv_status' => Taxonomies::STATUS,
 	);
 
-	/** @var array<int, object>|null Latest chapters of the series on this page. */
-	private static ?array $chapters = null;
-
 	public static function register(): void {
 		add_action( 'pre_get_posts', array( self::class, 'prepare_query' ) );
-		add_filter( 'posts_clauses', array( self::class, 'sort_by_update' ), 10, 2 );
+		add_filter( 'posts_clauses', array( self::class, 'sort_by_activity' ), 10, 2 );
 		add_filter( 'wp_robots', array( self::class, 'robots' ) );
 	}
 
@@ -46,6 +44,7 @@ final class Catalog {
 	public static function sorts(): array {
 		return array(
 			'updated' => __( 'Latest update', 'wp-mangaverse' ),
+			'popular' => __( 'Most popular', 'wp-mangaverse' ),
 			'newest'  => __( 'Newest series', 'wp-mangaverse' ),
 			'title'   => __( 'Title A–Z', 'wp-mangaverse' ),
 		);
@@ -85,15 +84,20 @@ final class Catalog {
 		$query->set( 'mangaverse_sort', $sort );
 	}
 
-	/** Orders by the newest published chapter; series without one come last. */
-	public static function sort_by_update( array $clauses, \WP_Query $query ): array {
+	/** Orders by the newest published chapter or recent views; series without any come last. */
+	public static function sort_by_activity( array $clauses, \WP_Query $query ): array {
 		global $wpdb;
-		if ( 'updated' !== $query->get( 'mangaverse_sort' ) ) {
+		$sort = $query->get( 'mangaverse_sort' );
+		if ( ! in_array( $sort, array( 'updated', 'popular' ), true ) ) {
 			return $clauses;
 		}
 		$table               = Tables::name( Tables::CHAPTERS );
 		$clauses['join']    .= " LEFT JOIN (SELECT series_id, MAX(release_date) AS latest FROM {$table} WHERE status = 'published' GROUP BY series_id) mv_latest ON mv_latest.series_id = {$wpdb->posts}.ID";
 		$clauses['orderby']  = "mv_latest.latest DESC, {$wpdb->posts}.post_date DESC, {$wpdb->posts}.ID DESC";
+		if ( 'popular' === $sort ) {
+			$clauses['join']   .= ' LEFT JOIN (' . SeriesList::views_sql( 'month' ) . ") mv_views ON mv_views.series_id = {$wpdb->posts}.ID";
+			$clauses['orderby'] = 'mv_views.views DESC, ' . $clauses['orderby'];
+		}
 		return $clauses;
 	}
 
@@ -119,22 +123,57 @@ final class Catalog {
 		return sprintf( '(max-width: 640px) %1$dvw, (max-width: 1000px) %2$dvw, %3$dpx', intdiv( 100, (int) $columns[0][2] ), intdiv( 100, (int) $columns[0][1] ), intdiv( 1120, (int) $columns[0][0] ) );
 	}
 
-	/** Latest public chapter of a series in the current list, with a chapter count. */
-	public static function latest_chapter( \WP_Post $post ): ?object {
-		global $wpdb, $wp_query;
-		if ( null === self::$chapters ) {
-			self::$chapters = array();
-			$ids            = array_map( 'intval', wp_list_pluck( $wp_query->posts, 'ID' ) );
-			if ( $ids ) {
-				$table = Tables::name( Tables::CHAPTERS );
-				$in    = implode( ',', $ids );
-				// phpcs:ignore WordPress.DB.PreparedSQL -- integers and an internal table name.
-				foreach ( $wpdb->get_results( "SELECT c.*, t.total FROM {$table} c INNER JOIN (SELECT series_id, MAX(chapter_number) AS number, COUNT(*) AS total FROM {$table} WHERE status = 'published' AND series_id IN ({$in}) GROUP BY series_id) t ON t.series_id = c.series_id AND t.number = c.chapter_number" ) as $row ) {
-					self::$chapters[ (int) $row->series_id ] = $row;
-				}
-			}
+	/**
+	 * Latest published chapter of each series, with its chapter count as "total".
+	 *
+	 * @param int[] $ids Series IDs.
+	 * @return array<int, object>
+	 */
+	public static function latest_chapters( array $ids ): array {
+		global $wpdb;
+		$ids = array_filter( array_map( 'intval', $ids ) );
+		if ( ! $ids ) {
+			return array();
 		}
-		return 'publish' === $post->post_status && '' === $post->post_password ? ( self::$chapters[ $post->ID ] ?? null ) : null;
+		$table = Tables::name( Tables::CHAPTERS );
+		$in    = implode( ',', $ids );
+		// phpcs:ignore WordPress.DB.PreparedSQL -- integers and an internal table name.
+		$rows = $wpdb->get_results( "SELECT c.*, t.total FROM {$table} c INNER JOIN (SELECT series_id, MAX(chapter_number) AS number, COUNT(*) AS total FROM {$table} WHERE status = 'published' AND series_id IN ({$in}) GROUP BY series_id) t ON t.series_id = c.series_id AND t.number = c.chapter_number" );
+		return array_combine( array_map( 'intval', array_column( $rows, 'series_id' ) ), $rows );
+	}
+
+	/** One series card. $rank adds a number for "popular" lists. */
+	public static function render_card( \WP_Post $post, ?object $chapter, string $tag, string $sizes, int $rank = 0 ): void {
+		$type   = get_the_terms( $post, Taxonomies::TYPE );
+		$status = get_the_terms( $post, Taxonomies::STATUS );
+		$title  = get_the_title( $post );
+		$tag    = 'h3' === $tag ? 'h3' : 'h2';
+		// Chapters of protected or private series stay hidden, even from people who can see the card.
+		$chapter = 'publish' === $post->post_status && '' === $post->post_password ? $chapter : null;
+		$facts   = array_filter( array( is_array( $status ) ? $status[0]->name : '', $chapter ? sprintf( /* translators: %s: number of chapters. */ _n( '%s chapter', '%s chapters', (int) $chapter->total, 'wp-mangaverse' ), number_format_i18n( (int) $chapter->total ) ) : '' ) );
+		?>
+		<article class="mangaverse-card">
+			<a class="mangaverse-card__link" href="<?php echo esc_url( (string) get_permalink( $post ) ); ?>">
+				<span class="mangaverse-cover">
+					<?php if ( has_post_thumbnail( $post ) ) : ?>
+						<?php echo get_the_post_thumbnail( $post, 'medium_large', array( 'sizes' => $sizes, 'alt' => '' ) ); ?>
+					<?php else : ?>
+						<span aria-hidden="true"><?php echo esc_html( mb_substr( $title, 0, 1 ) ); ?></span>
+					<?php endif; ?>
+					<?php if ( $rank ) : ?><b class="mangaverse-card__rank"><?php echo esc_html( number_format_i18n( $rank ) ); ?></b><?php endif; ?>
+					<?php if ( is_array( $type ) ) : ?><em class="mangaverse-card__type"><?php echo esc_html( $type[0]->name ); ?></em><?php endif; ?>
+				</span>
+				<?php echo '<' . $tag . '>' . wp_kses_post( $title ) . '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag names. ?>
+			</a>
+			<?php if ( $chapter ) : ?>
+				<a class="mangaverse-card__chapter" href="<?php echo esc_url( RewriteRules::chapter_url( $post->ID, $chapter->slug ) ); ?>">
+					<span><?php echo esc_html( sprintf( /* translators: %s: chapter number. */ __( 'Chapter %s', 'wp-mangaverse' ), rtrim( rtrim( $chapter->chapter_number, '0' ), '.' ) ) ); ?></span>
+					<?php if ( $chapter->release_date ) : ?><time datetime="<?php echo esc_attr( gmdate( DATE_W3C, (int) strtotime( $chapter->release_date . ' UTC' ) ) ); ?>"><?php echo esc_html( sprintf( /* translators: %s: time difference. */ __( '%s ago', 'wp-mangaverse' ), human_time_diff( (int) strtotime( $chapter->release_date . ' UTC' ) ) ) ); ?></time><?php endif; ?>
+				</a>
+			<?php endif; ?>
+			<?php if ( $facts ) : ?><p><?php echo esc_html( implode( ' · ', $facts ) ); ?></p><?php endif; ?>
+		</article>
+		<?php
 	}
 
 	public static function render_filters(): void {

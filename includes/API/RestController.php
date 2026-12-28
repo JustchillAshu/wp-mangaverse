@@ -5,6 +5,7 @@ namespace WP_Mangaverse\API;
 use WP_Mangaverse\API\Endpoints\Chapters;
 use WP_Mangaverse\API\Endpoints\Library;
 use WP_Mangaverse\API\Endpoints\UserState;
+use WP_Mangaverse\API\Endpoints\Views;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,5 +16,6 @@ final class RestController {
 		( new Chapters() )->register_routes();
 		( new UserState() )->register_routes();
 		( new Library() )->register_routes();
+		( new Views() )->register_routes();
 	}
 }
